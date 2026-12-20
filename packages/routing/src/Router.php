@@ -28,6 +28,8 @@ class Router implements RouterInterface
     /** @var array<string, string> */
     protected array $middlewareAliases = [];
 
+    protected ?Route $fallbackRoute = null;
+
     public function __construct(protected ?ContainerInterface $container = null)
     {
     }
@@ -77,6 +79,108 @@ class Router implements RouterInterface
         return $this->addRoute($methods, $uri, $action);
     }
 
+    /**
+     * Register standard REST API resource routes (index, store, show, update, destroy).
+     */
+    public function apiResource(string $name, string $controller): void
+    {
+        $base = '/' . trim($name, '/');
+        $param = rtrim(basename($base), 's') ?: 'id';
+
+        $this->get($base, [$controller, 'index'])->name("{$name}.index");
+        $this->post($base, [$controller, 'store'])->name("{$name}.store");
+        $this->get("{$base}/{{$param}}", [$controller, 'show'])->name("{$name}.show");
+        $this->put("{$base}/{{$param}}", [$controller, 'update'])->name("{$name}.update");
+        $this->patch("{$base}/{{$param}}", [$controller, 'update']);
+        $this->delete("{$base}/{{$param}}", [$controller, 'destroy'])->name("{$name}.destroy");
+    }
+
+    /**
+     * Register full web resource routes including create and edit views.
+     */
+    public function resource(string $name, string $controller): void
+    {
+        $base = '/' . trim($name, '/');
+        $param = rtrim(basename($base), 's') ?: 'id';
+
+        $this->get($base, [$controller, 'index'])->name("{$name}.index");
+        $this->get("{$base}/create", [$controller, 'create'])->name("{$name}.create");
+        $this->post($base, [$controller, 'store'])->name("{$name}.store");
+        $this->get("{$base}/{{$param}}", [$controller, 'show'])->name("{$name}.show");
+        $this->get("{$base}/{{$param}}/edit", [$controller, 'edit'])->name("{$name}.edit");
+        $this->put("{$base}/{{$param}}", [$controller, 'update'])->name("{$name}.update");
+        $this->patch("{$base}/{{$param}}", [$controller, 'update']);
+        $this->delete("{$base}/{{$param}}", [$controller, 'destroy'])->name("{$name}.destroy");
+    }
+
+    /**
+     * Register a fallback route invoked when no other route matches.
+     */
+    public function fallback(callable|string|array $action): RouteDefinitionInterface
+    {
+        $this->fallbackRoute = new Route(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], '/{fallback}', $action);
+        return $this->fallbackRoute;
+    }
+
+    /**
+     * Discover and register routes declared with PHP 8.4 #[Route(...)] attributes on a controller class.
+     */
+    public function registerControllerAttributes(string $controllerClass): void
+    {
+        $ref = new \ReflectionClass($controllerClass);
+        foreach ($ref->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            foreach ($method->getAttributes(\CnA\Routing\Attributes\Route::class) as $attr) {
+                /** @var \CnA\Routing\Attributes\Route $meta */
+                $meta = $attr->newInstance();
+                $def = $this->match($meta->methods, $meta->uri, [$controllerClass, $method->getName()]);
+                if ($meta->name !== null) {
+                    $def->name($meta->name);
+                }
+                if (!empty($meta->middleware)) {
+                    $def->middleware($meta->middleware);
+                }
+            }
+        }
+    }
+
+    /**
+     * Export serializable controller-based routes for production route caching.
+     */
+    public function exportRoutes(): array
+    {
+        $exported = [];
+        foreach ($this->routes as $route) {
+            $action = $route->getAction();
+            if ($action instanceof \Closure) {
+                continue;
+            }
+            $exported[] = [
+                'methods' => $route->getMethods(),
+                'uri' => $route->getUri(),
+                'action' => $action,
+                'name' => $route->getName(),
+                'middleware' => $route->getMiddleware(),
+            ];
+        }
+        return $exported;
+    }
+
+    /**
+     * Load previously exported cached route definitions.
+     */
+    public function loadCachedRoutes(array $cachedRoutes): void
+    {
+        foreach ($cachedRoutes as $item) {
+            $def = $this->addRoute($item['methods'], $item['uri'], $item['action']);
+            if (!empty($item['name'])) {
+                $def->name($item['name']);
+            }
+            if (!empty($item['middleware'])) {
+                $def->middleware($item['middleware']);
+            }
+        }
+    }
+
     public function group(array $attributes, callable $callback): void
     {
         $this->groupStack[] = $attributes;
@@ -98,7 +202,11 @@ class Router implements RouterInterface
         }
 
         if ($matchedRoute === null) {
-            throw new NotFoundException("Route not found: {$method} {$path}", 404);
+            if ($this->fallbackRoute !== null) {
+                $matchedRoute = $this->fallbackRoute;
+            } else {
+                throw new NotFoundException("Route not found: {$method} {$path}", 404);
+            }
         }
 
         // Add parameters as request attributes
@@ -197,17 +305,18 @@ class Router implements RouterInterface
     protected function runRoute(Route $route, RequestInterface $request): ResponseInterface
     {
         $action = $route->getAction();
-        $params = array_merge(['request' => $request], $route->getParameters());
+        $routeParams = $this->resolveModelBindings($action, $route->getParameters());
+        $params = array_merge(['request' => $request], $routeParams);
 
         $result = null;
         if ($this->container !== null && method_exists($this->container, 'call')) {
             $result = $this->container->call($action, $params);
         } elseif (is_callable($action)) {
-            $result = $action($request, ...array_values($route->getParameters()));
+            $result = $action($request, ...array_values($routeParams));
         } elseif (is_array($action) && count($action) === 2) {
             [$class, $method] = $action;
             $instance = is_string($class) ? new $class() : $class;
-            $result = $instance->{$method}($request, ...array_values($route->getParameters()));
+            $result = $instance->{$method}($request, ...array_values($routeParams));
         }
 
         if ($result instanceof ResponseInterface) {
@@ -219,6 +328,54 @@ class Router implements RouterInterface
         }
 
         return new Response((string) $result);
+    }
+
+    /**
+     * Implicit Route Model Binding: resolves route parameters whose controller type-hint extends CnA\Orm\Model.
+     */
+    protected function resolveModelBindings(callable|string|array $action, array $parameters): array
+    {
+        if (empty($parameters)) {
+            return $parameters;
+        }
+
+        try {
+            $reflector = is_array($action) && count($action) === 2
+                ? new \ReflectionMethod($action[0], $action[1])
+                : ($action instanceof \Closure ? new \ReflectionFunction($action) : null);
+        } catch (\ReflectionException) {
+            return $parameters;
+        }
+
+        if ($reflector === null) {
+            return $parameters;
+        }
+
+        foreach ($reflector->getParameters() as $param) {
+            $paramName = $param->getName();
+            if (!array_key_exists($paramName, $parameters)) {
+                continue;
+            }
+            $type = $param->getType();
+            if (!$type instanceof \ReflectionNamedType || $type->isBuiltin()) {
+                continue;
+            }
+            $className = $type->getName();
+            if (is_subclass_of($className, \CnA\Orm\Model::class) && method_exists($className, 'find')) {
+                $model = $className::find($parameters[$paramName]);
+                if ($model === null) {
+                    if ($param->allowsNull()) {
+                        $parameters[$paramName] = null;
+                    } else {
+                        throw new NotFoundException("Model [{$className}] with key [{$parameters[$paramName]}] not found.", 404);
+                    }
+                } else {
+                    $parameters[$paramName] = $model;
+                }
+            }
+        }
+
+        return $parameters;
     }
 
     protected function getCurrentPrefix(): string

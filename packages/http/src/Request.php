@@ -169,7 +169,26 @@ class Request implements RequestInterface
 
     public function file(string $key): mixed
     {
-        return $this->files[$key] ?? null;
+        $entry = $this->files[$key] ?? null;
+        if ($entry instanceof UploadedFile) {
+            return $entry;
+        }
+        if (is_array($entry) && isset($entry['tmp_name'])) {
+            return UploadedFile::fromFilesEntry($entry);
+        }
+        return $entry;
+    }
+
+    public function expectsJson(): bool
+    {
+        $accept = strtolower((string) $this->header('accept', ''));
+        $xhr = strtolower((string) $this->header('x-requested-with', ''));
+
+        return str_contains($accept, 'application/json')
+            || str_contains($accept, '+json')
+            || $xhr === 'xmlhttprequest'
+            || str_starts_with($this->path, '/api/')
+            || $this->path === '/api';
     }
 
     public function bearerToken(): ?string

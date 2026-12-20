@@ -104,5 +104,78 @@ class TestResponse
         }
         return $this;
     }
+
+    public function assertJsonPath(string $path, mixed $expected): static
+    {
+        $actual = $this->json($path);
+        if ($actual !== $expected) {
+            throw new \RuntimeException("JSON path [{$path}] mismatch. Expected: " . var_export($expected, true) . ", Actual: " . var_export($actual, true));
+        }
+        return $this;
+    }
+
+    public function assertJsonStructure(array $structure, ?array $data = null): static
+    {
+        $data ??= $this->json();
+        if (!is_array($data)) {
+            throw new \RuntimeException("Response is not valid JSON for structure assertion.");
+        }
+
+        foreach ($structure as $key => $value) {
+            if (is_array($value)) {
+                if (!array_key_exists($key, $data) || !is_array($data[$key])) {
+                    throw new \RuntimeException("JSON structure missing nested key [{$key}].");
+                }
+                $this->assertJsonStructure($value, $data[$key]);
+            } else {
+                if (!array_key_exists($value, $data)) {
+                    throw new \RuntimeException("JSON structure missing key [{$value}].");
+                }
+            }
+        }
+        return $this;
+    }
+
+    public function assertValidationErrors(array $fields): static
+    {
+        $this->assertUnprocessable();
+        $errors = $this->json('errors');
+        if (!is_array($errors)) {
+            throw new \RuntimeException("Response does not contain validation 'errors' object.");
+        }
+        foreach ($fields as $field) {
+            if (!array_key_exists($field, $errors)) {
+                throw new \RuntimeException("Expected validation error for field [{$field}], got: " . json_encode(array_keys($errors)));
+            }
+        }
+        return $this;
+    }
+
+    public function assertRedirect(?string $uri = null): static
+    {
+        $status = $this->status();
+        if ($status < 300 || $status >= 400) {
+            throw new \RuntimeException("Expected redirect status (3xx), received {$status}.");
+        }
+        if ($uri !== null) {
+            $location = $this->response->getHeaderLine('Location');
+            if ($location !== $uri) {
+                throw new \RuntimeException("Expected redirect to [{$uri}], got [{$location}].");
+            }
+        }
+        return $this;
+    }
+
+    public function assertHeader(string $name, ?string $expected = null): static
+    {
+        $actual = $this->response->getHeaderLine($name);
+        if ($actual === '') {
+            throw new \RuntimeException("Expected response header [{$name}] is missing.");
+        }
+        if ($expected !== null && $actual !== $expected) {
+            throw new \RuntimeException("Header [{$name}] mismatch. Expected [{$expected}], got [{$actual}].");
+        }
+        return $this;
+    }
 }
 

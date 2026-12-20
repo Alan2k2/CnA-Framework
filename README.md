@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <strong>The Contract-Driven PHP Framework • Version 2.1</strong><br>
-  <em>The Complete Modular Application Platform • Secure • Scalable • Intelligent</em>
+  <strong>The Contract-Driven PHP Framework • Version 3.0</strong><br>
+  <em>The Complete Modular Application Platform • Secure • Scalable • Intelligent • Effortless DX</em>
 </p>
 
 <p align="center">
@@ -20,9 +20,9 @@
 
 ---
 
-## 🌟 About CnA Framework (Version 2.1)
+## 🌟 About CnA Framework (Version 3.0)
 
-**CnA Framework** is a contract-driven, high-performance PHP 8.4+ **Complete Modular Application Platform** built for mission-critical web applications, high-throughput APIs, modern interactive user interfaces, multi-tenant SaaS systems, distributed transaction workflows, and background worker daemons. It pairs the beloved developer ergonomics of Laravel with strict architectural boundaries, native OWASP ASVS Level 2 defenses, zero-leak dependency injection, built-in $O(1)$ eager loading with N+1 query prevention, a provider-independent AI subsystem, a **first-class Vite-powered Frontend Engine**, and an **Enterprise Modular Ecosystem**.
+**CnA Framework 3.0** is a contract-driven, high-performance PHP 8.4+ **Complete Modular Application Platform** built for mission-critical web applications, high-throughput APIs, modern interactive user interfaces, multi-tenant SaaS systems, distributed transaction workflows, and background worker daemons. Version 3.0 introduces a complete Developer Experience (DX) leap—including `Collection` utilities, everyday global helpers, content-negotiated interactive HTML/JSON debug error pages, expanded `Validator` rules with wildcard & database checks, safe `UploadedFile` handling, Session & Personal Access Token guards, Route Model Binding & PHP 8.4 Attribute routing, ORM `Paginator` & Model Factories, `php cna tinker`, `php cna dev`, `make:crud`, `route:cache`, auto-generated OpenAPI 3.1 `/docs`, an SSRF-safe fluent `HttpClient`, real zero-dependency AI providers (OpenAI, Anthropic, Gemini, Ollama), and an interactive Admin Studio cockpit.
 
 ### 👨‍💻 Framework Architect & Lead Developer
 - **Author**: **Alan Shaju** (Senior Software Engineer)

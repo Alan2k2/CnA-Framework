@@ -13,7 +13,7 @@ use CnA\Contracts\Core\ServiceProviderInterface;
 
 class Application extends Container implements ApplicationInterface
 {
-    public const VERSION = '2.1.0';
+    public const VERSION = '3.0.0';
 
     protected string $basePath;
     protected bool $booted = false;
@@ -137,6 +137,11 @@ class Application extends Container implements ApplicationInterface
         $this->instance(ApplicationInterface::class, $this);
         $this->instance(Application::class, $this);
         $this->instance('app', $this);
+
+        if (class_exists(\CnA\Auth\SessionManager::class)) {
+            $this->singleton(\CnA\Auth\SessionManager::class, fn() => new \CnA\Auth\SessionManager($this->storagePath('framework/sessions')));
+            $this->alias(\CnA\Auth\SessionManager::class, 'session');
+        }
     }
 
     protected function registerBaseEnvironment(): void

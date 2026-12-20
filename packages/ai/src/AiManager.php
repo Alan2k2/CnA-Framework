@@ -78,6 +78,30 @@ class AiManager
         return $response;
     }
 
+    /**
+     * Request structured JSON output from the active AI provider and decode it cleanly.
+     *
+     * @return array<string, mixed>
+     */
+    public function structured(array $messages, array $options = [], ?string $tenantId = null): array
+    {
+        $options['response_format'] ??= ['type' => 'json_object'];
+        $response = $this->chat($messages, $options, $tenantId);
+        $raw = trim($response->content);
+
+        // Strip optional markdown JSON fences
+        if (str_starts_with($raw, '```')) {
+            $raw = preg_replace('/^```(?:json)?\s*|\s*```$/s', '', $raw);
+        }
+
+        $decoded = json_decode((string) $raw, true);
+        if (!is_array($decoded)) {
+            throw new \RuntimeException('AI provider did not return valid JSON for structured() call.');
+        }
+
+        return $decoded;
+    }
+
     public function tools(): ToolRegistry
     {
         return $this->tools;
@@ -95,8 +119,29 @@ class AiManager
 
     protected function createProvider(string $name): AIProviderInterface
     {
+        $providersCfg = $this->config['providers'] ?? [];
+        $cfg = $providersCfg[$name] ?? [];
+
         return match ($name) {
-            'fake' => new FakeAIProvider(),
+            'openai' => new \CnA\Ai\Providers\OpenAiProvider(
+                (string) ($cfg['api_key'] ?? ''),
+                (string) ($cfg['model'] ?? 'gpt-4o-mini'),
+                (string) ($cfg['base_url'] ?? 'https://api.openai.com/v1')
+            ),
+            'anthropic' => new \CnA\Ai\Providers\AnthropicProvider(
+                (string) ($cfg['api_key'] ?? ''),
+                (string) ($cfg['model'] ?? 'claude-3-5-sonnet-latest'),
+                (string) ($cfg['base_url'] ?? 'https://api.anthropic.com/v1')
+            ),
+            'gemini' => new \CnA\Ai\Providers\GeminiProvider(
+                (string) ($cfg['api_key'] ?? ''),
+                (string) ($cfg['model'] ?? 'gemini-2.5-flash'),
+                (string) ($cfg['base_url'] ?? 'https://generativelanguage.googleapis.com/v1beta')
+            ),
+            'ollama' => new \CnA\Ai\Providers\OllamaProvider(
+                (string) ($cfg['model'] ?? 'llama3.2'),
+                (string) ($cfg['base_url'] ?? 'http://127.0.0.1:11434')
+            ),
             default => new FakeAIProvider(),
         };
     }

@@ -41,6 +41,67 @@ abstract class TestCase
         return $this;
     }
 
+    public function actingAs(object $user): static
+    {
+        if ($this->app === null) {
+            $this->app = $this->createApplication();
+        }
+        if ($this->app->has(\CnA\Auth\AuthManager::class)) {
+            $this->app->make(\CnA\Auth\AuthManager::class)->setUser($user);
+        }
+        return $this;
+    }
+
+    public function assertDatabaseHas(string $table, array $criteria, string $message = ''): void
+    {
+        if ($this->app === null) {
+            $this->app = $this->createApplication();
+        }
+        /** @var \CnA\Database\ConnectionManager $manager */
+        $manager = $this->app->make(\CnA\Database\ConnectionManager::class);
+        $conn = $manager->connection();
+
+        $clauses = [];
+        $bindings = [];
+        foreach ($criteria as $col => $val) {
+            $safeCol = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $col);
+            $clauses[] = "{$safeCol} = ?";
+            $bindings[] = $val;
+        }
+        $safeTable = preg_replace('/[^a-zA-Z0-9_]/', '', $table);
+        $where = empty($clauses) ? '1=1' : implode(' AND ', $clauses);
+        $row = $conn->selectOne("SELECT COUNT(*) as cnt FROM {$safeTable} WHERE {$where}", $bindings);
+
+        if ((int) ($row['cnt'] ?? 0) === 0) {
+            throw new \RuntimeException($message ?: "Failed asserting that table [{$table}] contains row matching " . json_encode($criteria));
+        }
+    }
+
+    public function assertDatabaseMissing(string $table, array $criteria, string $message = ''): void
+    {
+        if ($this->app === null) {
+            $this->app = $this->createApplication();
+        }
+        /** @var \CnA\Database\ConnectionManager $manager */
+        $manager = $this->app->make(\CnA\Database\ConnectionManager::class);
+        $conn = $manager->connection();
+
+        $clauses = [];
+        $bindings = [];
+        foreach ($criteria as $col => $val) {
+            $safeCol = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $col);
+            $clauses[] = "{$safeCol} = ?";
+            $bindings[] = $val;
+        }
+        $safeTable = preg_replace('/[^a-zA-Z0-9_]/', '', $table);
+        $where = empty($clauses) ? '1=1' : implode(' AND ', $clauses);
+        $row = $conn->selectOne("SELECT COUNT(*) as cnt FROM {$safeTable} WHERE {$where}", $bindings);
+
+        if ((int) ($row['cnt'] ?? 0) > 0) {
+            throw new \RuntimeException($message ?: "Failed asserting that table [{$table}] is missing row matching " . json_encode($criteria));
+        }
+    }
+
     public function get(string $uri, array $headers = []): TestResponse
     {
         return $this->call('GET', $uri, [], [], [], array_merge($this->defaultHeaders, $headers));

@@ -97,6 +97,11 @@ $console->register(new \CnA\Console\Commands\MakeServiceCommand($app));
 $console->register(new \CnA\Console\Commands\MakeRepositoryCommand($app));
 $console->register(new \CnA\Console\Commands\MakeModelCommand($app));
 $console->register(new \CnA\Console\Commands\MakeMigrationCommand($app));
+$console->register(new \CnA\Console\Commands\TinkerCommand($app));
+$console->register(new \CnA\Console\Commands\DevCommand($app));
+$console->register(new \CnA\Console\Commands\MakeCrudCommand($app));
+$console->register(new \CnA\Console\Commands\RouteCacheCommand($app));
+$console->register(new \CnA\Console\Commands\ApiDocsCommand($app));
 
 $status = $console->run($argv);
 exit($status);

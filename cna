@@ -130,6 +130,11 @@ $console->register(new \CnA\Console\Commands\DbRestoreCommand($app));
 $console->register(new \CnA\Console\Commands\MakeModuleCommand($app));
 $console->register(new \CnA\Console\Commands\MakePluginCommand($app));
 $console->register(new \CnA\Console\Commands\AppInfoCommand($app));
+$console->register(new \CnA\Console\Commands\TinkerCommand($app));
+$console->register(new \CnA\Console\Commands\DevCommand($app));
+$console->register(new \CnA\Console\Commands\MakeCrudCommand($app));
+$console->register(new \CnA\Console\Commands\RouteCacheCommand($app));
+$console->register(new \CnA\Console\Commands\ApiDocsCommand($app));
 
 $status = $console->run($argv);
 exit($status);

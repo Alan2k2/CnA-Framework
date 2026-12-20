@@ -130,3 +130,177 @@ if (!function_exists('workflow')) {
         return null;
     }
 }
+
+if (!function_exists('redirect')) {
+    function redirect(string $to = '/', int $status = 302, array $headers = []): \CnA\Http\RedirectResponse
+    {
+        return new \CnA\Http\RedirectResponse($to, $status, $headers);
+    }
+}
+
+if (!function_exists('back')) {
+    function back(int $status = 302, string $fallback = '/'): \CnA\Http\RedirectResponse
+    {
+        $referer = $_SERVER['HTTP_REFERER'] ?? $fallback;
+        return new \CnA\Http\RedirectResponse($referer, $status);
+    }
+}
+
+if (!function_exists('collect')) {
+    function collect(iterable $items = []): \CnA\Core\Collection
+    {
+        return \CnA\Core\Collection::make($items);
+    }
+}
+
+if (!function_exists('now')) {
+    function now(?\DateTimeZone $tz = null): \DateTimeImmutable
+    {
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\CnA\Contracts\Support\ClockInterface::class)) {
+            $now = $container->make(\CnA\Contracts\Support\ClockInterface::class)->now();
+            return $tz !== null ? $now->setTimezone($tz) : $now;
+        }
+        return new \DateTimeImmutable('now', $tz);
+    }
+}
+
+if (!function_exists('auth')) {
+    function auth(): ?\CnA\Auth\AuthManager
+    {
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\CnA\Auth\AuthManager::class)) {
+            return $container->make(\CnA\Auth\AuthManager::class);
+        }
+        return null;
+    }
+}
+
+if (!function_exists('session')) {
+    function session(?string $key = null, mixed $default = null): mixed
+    {
+        $container = Container::getInstance();
+        if ($container === null || !$container->has(\CnA\Auth\SessionManager::class)) {
+            return $key === null ? null : $default;
+        }
+        /** @var \CnA\Auth\SessionManager $manager */
+        $manager = $container->make(\CnA\Auth\SessionManager::class);
+        if ($key === null) {
+            return $manager;
+        }
+        return $manager->get($key, $default);
+    }
+}
+
+if (!function_exists('cache')) {
+    function cache(?string $key = null, mixed $default = null): mixed
+    {
+        $container = Container::getInstance();
+        if ($container === null || !$container->has(\CnA\Contracts\Cache\CacheInterface::class)) {
+            return $key === null ? null : $default;
+        }
+        $store = $container->make(\CnA\Contracts\Cache\CacheInterface::class);
+        if ($key === null) {
+            return $store;
+        }
+        return $store->get($key, $default);
+    }
+}
+
+if (!function_exists('logger')) {
+    function logger(?string $message = null, array $context = []): mixed
+    {
+        $container = Container::getInstance();
+        if ($container === null || !$container->has(\CnA\Contracts\Logging\LoggerInterface::class)) {
+            return null;
+        }
+        $log = $container->make(\CnA\Contracts\Logging\LoggerInterface::class);
+        if ($message !== null) {
+            $log->info($message, $context);
+        }
+        return $log;
+    }
+}
+
+if (!function_exists('event')) {
+    function event(string|object $event, array $payload = []): void
+    {
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\CnA\Contracts\Events\EventDispatcherInterface::class)) {
+            $container->make(\CnA\Contracts\Events\EventDispatcherInterface::class)->dispatch($event, $payload);
+        }
+    }
+}
+
+if (!function_exists('dispatch')) {
+    function dispatch(object|string $job, array $data = [], ?string $queue = null): mixed
+    {
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\CnA\Contracts\Queue\QueueInterface::class)) {
+            return $container->make(\CnA\Contracts\Queue\QueueInterface::class)->push($job, $data, $queue);
+        }
+        return null;
+    }
+}
+
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string
+    {
+        $sess = session();
+        if ($sess instanceof \CnA\Auth\SessionManager) {
+            return $sess->token();
+        }
+        return \CnA\Security\CsrfTokenManager::generateToken();
+    }
+}
+
+if (!function_exists('csrf_field')) {
+    function csrf_field(): string
+    {
+        $token = htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');
+        return '<input type="hidden" name="_token" value="' . $token . '">';
+    }
+}
+
+if (!function_exists('old')) {
+    function old(string $key, mixed $default = null): mixed
+    {
+        $oldInput = session('_old_input', []);
+        return is_array($oldInput) && array_key_exists($key, $oldInput) ? $oldInput[$key] : $default;
+    }
+}
+
+if (!function_exists('asset')) {
+    function asset(string $path): string
+    {
+        $container = Container::getInstance();
+        if ($container !== null && $container->has(\CnA\Contracts\Frontend\AssetManagerInterface::class)) {
+            return $container->make(\CnA\Contracts\Frontend\AssetManagerInterface::class)->asset($path);
+        }
+        return '/' . ltrim($path, '/');
+    }
+}
+
+if (!function_exists('dump')) {
+    function dump(mixed ...$vars): void
+    {
+        $isCli = PHP_SAPI === 'cli';
+        foreach ($vars as $var) {
+            if ($isCli) {
+                fwrite(STDOUT, "\033[36m[CnA Dump]\033[0m " . var_export($var, true) . PHP_EOL);
+            } else {
+                echo '<pre style="background:#0f172a;color:#38bdf8;padding:12px;border-radius:8px;font-family:monospace;font-size:13px;overflow:auto;">'
+                    . htmlspecialchars(var_export($var, true), ENT_QUOTES, 'UTF-8')
+                    . '</pre>';
+            }
+        }
+    }
+}
+
+if (!function_exists('dd')) {
+    function dd(mixed ...$vars): never
+    {
+        dump(...$vars);
+        exit(1);
+    }
+}

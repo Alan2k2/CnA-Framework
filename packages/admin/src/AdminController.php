@@ -32,6 +32,61 @@ class AdminController
         return new Response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
+    public function toggleFeature(RequestInterface $request): ResponseInterface
+    {
+        $flag = (string) $request->input('flag', '');
+        $enabled = (bool) $request->input('enabled', true);
+
+        if ($flag === '') {
+            return new JsonResponse(['error' => 'Feature flag name is required.'], 422);
+        }
+
+        if (function_exists('app') && app()->has(\CnA\Contracts\Features\FeatureFlagManagerInterface::class)) {
+            $manager = app(\CnA\Contracts\Features\FeatureFlagManagerInterface::class);
+            $manager->set($flag, $enabled);
+            return new JsonResponse([
+                'flag' => $flag,
+                'enabled' => $manager->isEnabled($flag),
+                'status' => 'updated',
+            ]);
+        }
+
+        return new JsonResponse(['error' => 'FeatureFlagManager is not registered.'], 503);
+    }
+
+    public function traces(RequestInterface $request): ResponseInterface
+    {
+        $spans = [];
+        if (function_exists('app') && app()->has(\CnA\Contracts\Telemetry\TracerInterface::class)) {
+            $tracer = app(\CnA\Contracts\Telemetry\TracerInterface::class);
+            if (method_exists($tracer, 'getSpans')) {
+                $spans = $tracer->getSpans();
+            }
+        }
+
+        return new JsonResponse([
+            'correlation_id' => $request->correlationId(),
+            'spans_count' => count($spans),
+            'spans' => $spans,
+        ]);
+    }
+
+    public function openApiSpec(RequestInterface $request): ResponseInterface
+    {
+        $router = app(\CnA\Contracts\Routing\RouterInterface::class);
+        $version = app()->has('app') ? app('app')->version() : '3.0.0';
+        $generator = new \CnA\Http\OpenApi\OpenApiGenerator($router, 'CnA Framework API', $version);
+        return new JsonResponse($generator->generate());
+    }
+
+    public function apiDocs(RequestInterface $request): ResponseInterface
+    {
+        $router = app(\CnA\Contracts\Routing\RouterInterface::class);
+        $version = app()->has('app') ? app('app')->version() : '3.0.0';
+        $generator = new \CnA\Http\OpenApi\OpenApiGenerator($router, 'CnA Framework API', $version);
+        return new Response($generator->renderDocsHtml('/docs/openapi.json'), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
     protected function renderHtml(array $data): string
     {
         $version = htmlspecialchars((string) $data['version'], ENT_QUOTES, 'UTF-8');

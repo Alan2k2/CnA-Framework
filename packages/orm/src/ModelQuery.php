@@ -41,6 +41,49 @@ class ModelQuery
         return $this;
     }
 
+    public function offset(int $value): static
+    {
+        $this->query->offset($value);
+        return $this;
+    }
+
+    public function paginate(int $perPage = 15, int $page = 1, string $path = '/'): Paginator
+    {
+        $page = max(1, $page);
+        $perPage = max(1, $perPage);
+
+        $countQuery = clone $this->query;
+        $total = $countQuery->count();
+
+        $this->query->limit($perPage)->offset(($page - 1) * $perPage);
+        $items = $this->get();
+
+        return new Paginator($items, $total, $perPage, $page, $path);
+    }
+
+    public function chunk(int $size, callable $callback): bool
+    {
+        $page = 1;
+        do {
+            $batchQuery = clone $this;
+            $batchQuery->query = clone $this->query;
+            $batchQuery->query->limit($size)->offset(($page - 1) * $size);
+            $results = $batchQuery->get();
+
+            if (empty($results)) {
+                break;
+            }
+
+            if ($callback($results, $page) === false) {
+                return false;
+            }
+
+            $page++;
+        } while (count($results) === $size);
+
+        return true;
+    }
+
     public function get(): array
     {
         $records = $this->query->get();

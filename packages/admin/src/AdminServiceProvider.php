@@ -34,6 +34,12 @@ class AdminServiceProvider extends ServiceProvider
 
             $router->get("/{$prefix}", [AdminController::class, 'dashboard'])->name('admin.dashboard');
             $router->get("/{$prefix}/api/overview", [AdminController::class, 'overview'])->name('admin.api.overview');
+            $router->post("/{$prefix}/api/features/toggle", [AdminController::class, 'toggleFeature'])->name('admin.api.features.toggle');
+            $router->get("/{$prefix}/api/traces", [AdminController::class, 'traces'])->name('admin.api.traces');
+
+            // Auto-generated OpenAPI 3.1 Docs & Playground
+            $router->get('/docs', [AdminController::class, 'apiDocs'])->name('api.docs');
+            $router->get('/docs/openapi.json', [AdminController::class, 'openApiSpec'])->name('api.docs.spec');
         }
     }
 }
