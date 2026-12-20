@@ -23,7 +23,7 @@ class AdminStudioTest extends TestCase
 
         $response->assertOk();
         $data = $response->json();
-        $this->assertEquals('2.1.0', $data['version']);
+        $this->assertEquals(\CnA\Core\Application::VERSION, $data['version']);
         $this->assertTrue(isset($data['memory_usage_mb']));
         $this->assertTrue(isset($data['workflows_count']));
     }
