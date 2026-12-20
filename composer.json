@@ -18,7 +18,7 @@
     ],
     "homepage": "https://alan2k2.github.io/CnA-Framework/",
     "type": "project",
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "authors": [
         {
             "name": "Alan Shaju",

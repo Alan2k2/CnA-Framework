@@ -13,7 +13,7 @@
   <a href="https://alan2k2.github.io/CnA-Framework/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38bdf8.svg?style=flat-square" alt="Live Demo"></a>
   <a href="https://github.com/Alan2k2/CnA-Framework/actions"><img src="https://img.shields.io/badge/CI-Passing-34d399.svg?style=flat-square" alt="CI Status"></a>
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.4%2B-818cf8.svg?style=flat-square" alt="PHP Version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8.svg?style=flat-square" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3%20%2F%20Commercial-38bdf8.svg?style=flat-square" alt="Dual License: AGPLv3 / Commercial"></a>
   <a href="https://owasp.org/www-project-application-security-verification-standard/"><img src="https://img.shields.io/badge/OWASP%20ASVS-Level%202%20Compliant-34d399.svg?style=flat-square" alt="OWASP ASVS"></a>
   <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Frontend-Vite%20Engine-06b6d4.svg?style=flat-square" alt="Vite Engine"></a>
 </p>
@@ -244,7 +244,10 @@ php cna benchmark
 
 ---
 
-## 📜 License
+## 📜 License & Intellectual Property
 
-The CnA Framework is open-sourced software licensed under the [MIT license](LICENSE).
-Designed and engineered by **Alan Shaju** (2026).
+**CnA Framework** is **Dual-Licensed** by **Alan Shaju (2026)**:
+
+- **Open-Source License:** [GNU Affero General Public License v3.0 (AGPL-3.0-or-later)](LICENSE) — Free for open-source use, featuring explicit **Patent Grant & Retaliation (Section 11)** and **SaaS/Network Copyleft (Section 13)**.
+- **Commercial License:** For closed-source, proprietary, or commercial SaaS deployments without AGPLv3 source disclosure, see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) or contact `alanshaju26@icloud.com`.
+- **Attribution & Trademarks:** See [NOTICE](NOTICE). "CnA Framework" and its logos are trademarks of Alan Shaju.
