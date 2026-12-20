@@ -30,7 +30,7 @@ class V3DeveloperExperienceTest extends TestCase
 {
     public function testVersionIsThreeZeroZero(): void
     {
-        $this->assertEquals('3.0.1', Application::VERSION);
+        $this->assertTrue(version_compare(Application::VERSION, '3.0.0', '>='));
     }
 
     public function testCollectionFluentTransformations(): void

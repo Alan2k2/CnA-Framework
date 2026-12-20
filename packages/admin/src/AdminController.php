@@ -173,6 +173,115 @@ class AdminController
         ]);
     }
 
+    public function auditLog(RequestInterface $request): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+        $ledger = app(\CnA\Security\AuditLogger::class);
+        return new JsonResponse([
+            'integrity_verified' => $ledger->verifyIntegrity(),
+            'count' => count($ledger->all()),
+            'entries' => $ledger->all(),
+        ]);
+    }
+
+    public function modelsList(RequestInterface $request): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+        $registry = app(\CnA\Admin\Crud\AdminRegistry::class);
+        $models = $registry->summary();
+        return new JsonResponse(['total' => count($models), 'models' => $models]);
+    }
+
+    public function modelRecords(RequestInterface $request, string $model): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+        $registry = app(\CnA\Admin\Crud\AdminRegistry::class);
+        $search = (string) $request->query('search', '');
+        $page = (int) $request->query('page', 1);
+        $perPage = $request->query('per_page') !== null ? (int) $request->query('per_page') : null;
+        return new JsonResponse($registry->listRecords($model, $search, $page, $perPage));
+    }
+
+    public function modelCreate(RequestInterface $request, string $model): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, true)) {
+            return $denied;
+        }
+        $registry = app(\CnA\Admin\Crud\AdminRegistry::class);
+        $result = $registry->createRecord($model, $request->all());
+        app(\CnA\Security\AuditLogger::class)->record('admin.model.create', 'admin', ['model' => $model, 'id' => $result['id']]);
+        return new JsonResponse($result, 201);
+    }
+
+    public function modelUpdate(RequestInterface $request, string $model, string $id): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, true)) {
+            return $denied;
+        }
+        $registry = app(\CnA\Admin\Crud\AdminRegistry::class);
+        $result = $registry->updateRecord($model, $id, $request->all());
+        app(\CnA\Security\AuditLogger::class)->record('admin.model.update', 'admin', ['model' => $model, 'id' => $id]);
+        return new JsonResponse($result);
+    }
+
+    public function modelDelete(RequestInterface $request, string $model, string $id): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, true)) {
+            return $denied;
+        }
+        $registry = app(\CnA\Admin\Crud\AdminRegistry::class);
+        $result = $registry->deleteRecord($model, $id);
+        app(\CnA\Security\AuditLogger::class)->record('admin.model.delete', 'admin', ['model' => $model, 'id' => $id], 'warning');
+        return new JsonResponse($result);
+    }
+
+    public function chatbotsList(RequestInterface $request): ResponseInterface
+    {
+        $manager = app(\CnA\Ai\Chatbot\ChatbotManager::class);
+        $bots = $manager->all();
+        return new JsonResponse(['total' => count($bots), 'chatbots' => array_values($bots)]);
+    }
+
+    public function chatbotReply(RequestInterface $request, string $bot): ResponseInterface
+    {
+        $manager = app(\CnA\Ai\Chatbot\ChatbotManager::class);
+        $chatbot = $manager->get($bot);
+        if ($chatbot === null) {
+            return new JsonResponse(['error' => "Chatbot [{$bot}] not found."], 404);
+        }
+
+        $message = (string) $request->input('message', '');
+        $sessionId = (string) $request->input('session_id', 'web_' . substr(md5($request->correlationId()), 0, 8));
+        $tenantId = $request->header('x-tenant-id');
+
+        return new JsonResponse($chatbot->reply($message, $sessionId, $tenantId));
+    }
+
+    public function chatbotWidget(RequestInterface $request, string $bot): ResponseInterface
+    {
+        $manager = app(\CnA\Ai\Chatbot\ChatbotManager::class);
+        $chatbot = $manager->get($bot);
+        if ($chatbot === null) {
+            return new Response("// Chatbot [{$bot}] not found", 404, ['Content-Type' => 'application/javascript; charset=UTF-8']);
+        }
+
+        $host = (string) ($request->header('host') ?? '127.0.0.1:8000');
+        $scheme = str_contains($host, 'localhost') || str_contains($host, '127.0.0.1') ? 'http' : 'https';
+        $endpoint = "{$scheme}://{$host}/api/v1/chatbot/{$bot}/chat";
+
+        return new Response(
+            $chatbot->renderWidgetScript($endpoint),
+            200,
+            ['Content-Type' => 'application/javascript; charset=UTF-8', 'Cache-Control' => 'public, max-age=300']
+        );
+    }
+
     public function openApiSpec(RequestInterface $request): ResponseInterface
     {
         $router = app(\CnA\Contracts\Routing\RouterInterface::class);

@@ -102,6 +102,7 @@ $console->register(new \CnA\Console\Commands\DevCommand($app));
 $console->register(new \CnA\Console\Commands\MakeCrudCommand($app));
 $console->register(new \CnA\Console\Commands\RouteCacheCommand($app));
 $console->register(new \CnA\Console\Commands\ApiDocsCommand($app));
+$console->register(new \CnA\Console\Commands\MakeChatbotCommand($app));
 
 $status = $console->run($argv);
 exit($status);

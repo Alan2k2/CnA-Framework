@@ -120,8 +120,10 @@
 
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+            <button class="tab-btn" onclick="switchTab('models', this)">Models &amp; Data (Django Admin)</button>
+            <button class="tab-btn" onclick="switchTab('chatbots', this)">AI Chatbots Studio</button>
             <button class="tab-btn" onclick="switchTab('routes', this)">Routes Explorer</button>
-            <button class="tab-btn" onclick="switchTab('security', this)">Security Audit</button>
+            <button class="tab-btn" onclick="switchTab('security', this)">Security &amp; Audit</button>
             <button class="tab-btn" onclick="switchTab('features', this)">Feature Flags</button>
             <button class="tab-btn" onclick="switchTab('runtime', this)">Runtime &amp; Traces</button>
         </div>
@@ -139,6 +141,68 @@
             <div class="panel-box">
                 <div class="panel-title"><span>Live Overview Telemetry JSON</span><button class="btn-sec" onclick="loadOverview()">Refresh</button></div>
                 <pre id="rawOverview">// Click "Connect & Sync All" to fetch live telemetry from /admin/api/overview</pre>
+            </div>
+        </div>
+
+        <!-- Tab 1B: Django-Style Models & Data CRUD -->
+        <div id="tab-models" class="tab-panel">
+            <div class="panel-box">
+                <div class="panel-title">
+                    <span>Django-Style Auto-CRUD Model Admin</span>
+                    <button class="btn-sec" onclick="loadModels()">Discover Tables</button>
+                </div>
+                <div id="modelsList" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+                    <span style="color:var(--muted); font-size:0.85rem;">Click "Discover Tables" or "Connect &amp; Sync All" to load database models.</span>
+                </div>
+                <div id="modelCrudArea" style="display:none;">
+                    <div class="panel-title">
+                        <span id="activeModelTitle">Records</span>
+                        <div style="display:flex; gap:0.5rem;">
+                            <input id="modelSearch" placeholder="Search records..." style="width:200px;">
+                            <button class="btn-sec" onclick="loadModelRecords(activeModelSlug)">Search</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto; margin-bottom:1rem;">
+                        <table>
+                            <thead id="modelThead"></thead>
+                            <tbody id="modelTbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="panel-box" style="background:var(--code); margin-bottom:0;">
+                        <div class="panel-title"><span>+ Add New Record</span></div>
+                        <div id="createFields" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0.6rem; margin-bottom:0.8rem;"></div>
+                        <button class="btn" onclick="createModelRecord()">Create Record</button>
+                        <pre id="crudStatus" style="margin-top:0.75rem; max-height:120px;">// CRUD actions are recorded in the tamper-evident Security Audit Ledger.</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1C: Turnkey AI Chatbots Studio -->
+        <div id="tab-chatbots" class="tab-panel">
+            <div class="panel-box">
+                <div class="panel-title">
+                    <span>Turnkey AI Chatbots (Website, CRM &amp; CMS)</span>
+                    <select id="botSelector" onchange="updateWidgetSnippet()">
+                        <option value="website">website — CnA Website Assistant</option>
+                        <option value="crm">crm — CnA CRM Sales &amp; Lead Assistant</option>
+                        <option value="cms">cms — CnA CMS Editorial Assistant</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <div class="lbl" style="margin-bottom:0.35rem;">1-Line Embed Snippet (Drop into any Website, CRM, or CMS)</div>
+                    <div style="display:flex; gap:0.5rem;">
+                        <input id="widgetEmbedCode" readonly style="flex:1; color:#34d399;">
+                        <button class="btn-sec" onclick="navigator.clipboard.writeText(document.getElementById('widgetEmbedCode').value)">Copy Snippet</button>
+                    </div>
+                </div>
+                <div id="chatLog" style="background:var(--code); border:1px solid var(--border); border-radius:10px; padding:1rem; height:240px; overflow-y:auto; margin-bottom:0.75rem; font-size:0.86rem;">
+                    <div style="color:var(--muted);">// Send a message below to test the AI Chatbot live (with Prompt-Injection &amp; PII safety guards).</div>
+                </div>
+                <div style="display:flex; gap:0.6rem;">
+                    <input id="chatInput" placeholder="Ask the chatbot (e.g. What is CnA Framework? or How do I qualify a lead?)" style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()">
+                    <button class="btn" onclick="sendChat()">Send Message</button>
+                </div>
             </div>
         </div>
 
@@ -201,7 +265,10 @@
 
     <script>
         let cachedRoutes = [];
+        let activeModelSlug = null;
+        let activeModelSchema = null;
         let refreshTimer = null;
+        const chatSessionId = 'studio_' + Math.random().toString(36).slice(2, 9);
 
         function getOrigin() {
             let base = document.getElementById('backend').value.trim();
@@ -362,9 +429,99 @@
             }
         }
 
-        async function loadAll() {
-            await Promise.all([loadOverview(), loadRoutes(), loadSecurity(), loadRuntime(), loadTraces()]);
+        async function loadModels() {
+            const list = document.getElementById('modelsList');
+            try {
+                const r = await safeFetchJson('/admin/api/models', { headers: getHeaders() });
+                if (!r.data || !r.data.models) {
+                    list.innerHTML = `<span style="color:var(--danger)">HTTP ${r.status}: Unable to discover models.</span>`;
+                    return;
+                }
+                list.innerHTML = r.data.models.map(m =>
+                    `<button class="btn-sec" onclick="loadModelRecords('${m.slug}')">${m.label} <span class="badge b-info">${m.count}</span></button>`
+                ).join('') || '<span style="color:var(--muted)">No database tables found yet. Run php cna migrate.</span>';
+            } catch (e) {
+                list.innerHTML = `<span style="color:var(--danger)">Error: ${e.message}</span>`;
+            }
         }
+
+        async function loadModelRecords(slug) {
+            activeModelSlug = slug;
+            document.getElementById('modelCrudArea').style.display = 'block';
+            const q = encodeURIComponent(document.getElementById('modelSearch').value.trim());
+            const r = await safeFetchJson(`/admin/api/models/${slug}?search=${q}`, { headers: getHeaders() });
+            if (!r.data || !r.data.model) return;
+            activeModelSchema = r.data.model;
+            document.getElementById('activeModelTitle').textContent = `${activeModelSchema.label} (${r.data.meta.total} rows)`;
+            const cols = activeModelSchema.columns || [];
+            document.getElementById('modelThead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '<th>Actions</th></tr>';
+            document.getElementById('modelTbody').innerHTML = (r.data.data || []).map(row => {
+                const id = row[activeModelSchema.primary_key];
+                return '<tr>' + cols.map(c => `<td>${row[c] ?? ''}</td>`).join('') +
+                    `<td><button class="btn-danger" style="padding:0.25rem 0.6rem;font-size:0.74rem;" onclick="deleteModelRecord('${id}')">Delete</button></td></tr>`;
+            }).join('') || `<tr><td colspan="${cols.length + 1}" style="color:var(--muted)">No records found.</td></tr>`;
+
+            document.getElementById('createFields').innerHTML = (activeModelSchema.editable_columns || []).map(c =>
+                `<input id="field_${c}" placeholder="${c}" type="${c === 'password' ? 'password' : 'text'}">`
+            ).join('');
+        }
+
+        async function createModelRecord() {
+            if (!activeModelSlug || !activeModelSchema) return;
+            const payload = {};
+            (activeModelSchema.editable_columns || []).forEach(c => {
+                const el = document.getElementById('field_' + c);
+                if (el && el.value !== '') payload[c] = el.value;
+            });
+            const r = await safeFetchJson(`/admin/api/models/${activeModelSlug}`, {
+                method: 'POST', headers: getHeaders(true), body: JSON.stringify(payload)
+            });
+            document.getElementById('crudStatus').textContent = `// HTTP ${r.status}\n` + (r.data ? JSON.stringify(r.data, null, 2) : r.raw);
+            if (r.ok) loadModelRecords(activeModelSlug);
+        }
+
+        async function deleteModelRecord(id) {
+            if (!activeModelSlug) return;
+            const r = await safeFetchJson(`/admin/api/models/${activeModelSlug}/${encodeURIComponent(id)}`, {
+                method: 'DELETE', headers: getHeaders()
+            });
+            document.getElementById('crudStatus').textContent = `// Delete HTTP ${r.status}\n` + (r.data ? JSON.stringify(r.data, null, 2) : r.raw);
+            if (r.ok) loadModelRecords(activeModelSlug);
+        }
+
+        function updateWidgetSnippet() {
+            const origin = getOrigin() || 'https://cna-framework-backend.onrender.com';
+            const bot = document.getElementById('botSelector').value;
+            document.getElementById('widgetEmbedCode').value = `<script src="${origin}/api/v1/chatbot/${bot}/widget.js" defer><\/script>`;
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const log = document.getElementById('chatLog');
+            const bot = document.getElementById('botSelector').value;
+            const msg = input.value.trim();
+            if (!msg) return;
+            input.value = '';
+            log.innerHTML += `<div style="margin:0.4rem 0;color:#38bdf8;"><strong>You:</strong> ${msg.replace(/</g,'&lt;')}</div>`;
+            try {
+                const r = await safeFetchJson(`/api/v1/chatbot/${bot}/chat`, {
+                    method: 'POST', headers: getHeaders(true),
+                    body: JSON.stringify({ message: msg, session_id: chatSessionId })
+                });
+                const reply = r.data ? (r.data.reply || JSON.stringify(r.data)) : `HTTP ${r.status}: ${r.raw.slice(0, 200)}`;
+                log.innerHTML += `<div style="margin:0.4rem 0;color:#e2e8f0;"><strong>${bot.toUpperCase()} Bot:</strong> ${reply.replace(/</g,'&lt;')}</div>`;
+                log.scrollTop = log.scrollHeight;
+            } catch (e) {
+                log.innerHTML += `<div style="color:var(--danger);">Error: ${e.message}</div>`;
+            }
+        }
+
+        async function loadAll() {
+            updateWidgetSnippet();
+            await Promise.all([loadOverview(), loadModels(), loadRoutes(), loadSecurity(), loadRuntime(), loadTraces()]);
+        }
+
+        updateWidgetSnippet();
     </script>
 </body>
 </html>

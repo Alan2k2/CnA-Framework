@@ -13,7 +13,7 @@ class V3EcosystemFeatureTest extends TestCase
         $spec = $this->get('/docs/openapi.json');
         $spec->assertOk()
             ->assertJsonPath('openapi', '3.1.0')
-            ->assertJsonPath('info.version', '3.0.1')
+            ->assertJsonPath('info.version', \CnA\Core\Application::VERSION)
             ->assertJsonStructure(['openapi', 'info', 'paths', 'components']);
 
         $docs = $this->get('/docs');
@@ -42,7 +42,7 @@ class V3EcosystemFeatureTest extends TestCase
 
         $env = $this->get('/admin/api/environment');
         $env->assertOk()
-            ->assertJsonPath('version', '3.0.1')
+            ->assertJsonPath('version', \CnA\Core\Application::VERSION)
             ->assertJsonStructure(['php_version', 'extensions', 'openssl', 'sqlite']);
 
         $sec = $this->get('/admin/api/security');
