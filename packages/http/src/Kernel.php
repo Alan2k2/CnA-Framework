@@ -47,14 +47,44 @@ class Kernel
     {
         $this->app->bootstrap();
 
+        if ($request->method() === 'OPTIONS') {
+            return $this->applyCorsHeaders(new Response('', 204), $request);
+        }
+
         try {
-            return (new Pipeline($this->app))
+            $response = (new Pipeline($this->app))
                 ->send($request)
                 ->through($this->middleware)
                 ->then(fn($req) => $this->router->dispatch($req));
         } catch (\Throwable $e) {
-            return $this->handleException($e, $request);
+            $response = $this->handleException($e, $request);
         }
+
+        return $this->applyCorsHeaders($response, $request);
+    }
+
+    protected function applyCorsHeaders(ResponseInterface $response, RequestInterface $request): ResponseInterface
+    {
+        $origin = (string) ($request->header('origin') ?? '');
+        if ($origin === '') {
+            return $response;
+        }
+
+        $configured = function_exists('env') ? (string) env('CORS_ALLOWED_ORIGINS', '') : '';
+        $allowed = $configured !== ''
+            ? array_map('trim', explode(',', $configured))
+            : ['https://alan2k2.github.io', 'http://127.0.0.1:8000', 'http://localhost:8000', 'http://127.0.0.1:5173', 'http://localhost:5173'];
+
+        $isAllowed = in_array('*', $allowed, true) || in_array($origin, $allowed, true);
+        if (!$isAllowed) {
+            return $response;
+        }
+
+        return $response
+            ->withHeader('Access-Control-Allow-Origin', in_array('*', $allowed, true) ? '*' : $origin)
+            ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization, X-CSRF-TOKEN, X-Admin-Token, X-Requested-With, X-Tenant-ID')
+            ->withHeader('Vary', 'Origin');
     }
 
     public function terminate(RequestInterface $request, ResponseInterface $response): void

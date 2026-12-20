@@ -32,18 +32,18 @@
 </head>
 <body>
     <nav>
-        <a href="../" class="brand"><img src="../public/images/cna-icon.png" alt="CnA"><span>CnA Admin Studio</span></a>
+        <a href="../index.html" class="brand"><img src="../public/images/cna-icon.png" alt="CnA"><span>CnA Admin Studio</span></a>
         <div>
-            <a href="../">Home</a>
-            <a href="../docs/">OpenAPI Docs</a>
-            <a href="./" class="active">Admin Studio</a>
+            <a href="../index.html">Home</a>
+            <a href="../docs/index.html">OpenAPI Docs</a>
+            <a href="./index.html" class="active">Admin Studio</a>
         </div>
     </nav>
     <div class="wrap">
         <h1>CnA Admin Studio v3.0.1</h1>
         <p class="sub">Connect to your live Render.com or local CnA PHP backend to inspect real-time telemetry, security status, feature flags, and OpenTelemetry traces.</p>
         <div class="bar">
-            <input id="backend" placeholder="Backend URL (e.g. https://cna-framework-backend.onrender.com or http://127.0.0.1:8000)">
+            <input id="backend" value="https://cna-framework-backend.onrender.com" placeholder="Backend Origin URL (e.g. https://cna-framework-backend.onrender.com)">
             <input id="token" type="password" placeholder="Optional X-Admin-Token" style="max-width:240px;">
             <button onclick="loadTelemetry()">Connect &amp; Load</button>
         </div>
@@ -57,10 +57,12 @@
     </div>
     <script>
         async function loadTelemetry() {
-            const base = document.getElementById('backend').value.trim().replace(/\/+$/, '');
+            let base = document.getElementById('backend').value.trim();
             const token = document.getElementById('token').value.trim();
             const raw = document.getElementById('raw');
             if (!base) { raw.textContent = '// Please enter a backend URL first.'; return; }
+            try { base = new URL(base).origin; } catch { base = base.replace(/\/+$/, ''); }
+            document.getElementById('backend').value = base;
             const headers = { 'Accept': 'application/json' };
             if (token) headers['X-Admin-Token'] = token;
             raw.textContent = '// Fetching ' + base + '/admin/api/overview ...';

@@ -112,14 +112,14 @@
 </head>
 <body>
     <nav>
-        <a href="../" class="nav-brand">
+        <a href="../index.html" class="nav-brand">
             <img src="../public/images/cna-icon.png" alt="CnA Logo">
             <span>CnA Framework v3.0.1</span>
         </a>
         <ul class="nav-links">
-            <li><a href="../">Home</a></li>
-            <li><a href="./" class="active">OpenAPI Docs</a></li>
-            <li><a href="../admin/">Admin Studio</a></li>
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="./index.html" class="active">OpenAPI Docs</a></li>
+            <li><a href="../admin/index.html">Admin Studio</a></li>
             <li><a href="https://github.com/Alan2k2/CnA-Framework" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
     </nav>
@@ -132,7 +132,7 @@
         </p>
 
         <div class="toolbar">
-            <input type="text" id="baseUrl" placeholder="Live Backend Base URL (e.g. https://cna-framework-backend.onrender.com or http://127.0.0.1:8000)">
+            <input type="text" id="baseUrl" value="https://cna-framework-backend.onrender.com" placeholder="Live Backend Base URL (e.g. https://cna-framework-backend.onrender.com or http://127.0.0.1:8000)">
         </div>
 
         <h2 class="section-title">Registered API Endpoints</h2>
@@ -157,12 +157,13 @@
     <script>
         async function tryEndpoint(method, path) {
             const out = document.getElementById('output');
-            const base = document.getElementById('baseUrl').value.trim().replace(/\/+$/, '');
+            let base = document.getElementById('baseUrl').value.trim();
             if (!base) {
                 out.style.display = 'block';
-                out.textContent = '// Enter your Render.com or local backend URL above (e.g. http://127.0.0.1:8000) to execute live requests.';
+                out.textContent = '// Enter your Render.com or local backend URL above (e.g. https://cna-framework-backend.onrender.com) to execute live requests.';
                 return;
             }
+            try { base = new URL(base).origin; } catch { base = base.replace(/\/+$/, ''); }
             const url = base + path;
             out.style.display = 'block';
             out.textContent = `// ${method.toUpperCase()} ${url} ...`;

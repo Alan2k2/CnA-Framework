@@ -706,19 +706,19 @@
 
     <!-- Navigation Header -->
     <nav>
-        <a href="./" class="nav-brand">
+        <a href="index.html" class="nav-brand">
             <img src="./public/images/cna-icon.png" alt="CnA Framework Logo" class="nav-brand-img">
             <span>CnA Framework</span>
         </a>
         <ul class="nav-links">
-            <li><a href="#v3">v3.0.1 Updates</a></li>
+            <li><a href="#v3">v3.0.1</a></li>
             <li><a href="#architecture">Architecture</a></li>
-            <li><a href="#frontend">Frontend Engine</a></li>
-            <li><a href="#commands">Commands</a></li>
-            <li><a href="#helpers">Functions</a></li>
-            <li><a href="#playground">Live API Tester</a></li>
-            <li><a href="./docs/" style="color: var(--success); font-weight: 600;">OpenAPI Docs</a></li>
-            <li><a href="./admin/" style="color: var(--primary); font-weight: 700;">Admin Studio</a></li>
+            <li><a href="#frontend">Frontend</a></li>
+            <li><a href="#commands">CLI</a></li>
+            <li><a href="#helpers">Helpers</a></li>
+            <li><a href="#playground">API Tester</a></li>
+            <li><a href="docs/index.html" style="color: var(--success); font-weight: 600;">OpenAPI Docs</a></li>
+            <li><a href="admin/index.html" style="color: var(--primary); font-weight: 700;">Admin Studio</a></li>
         </ul>
         <div class="nav-right">
             <!-- Framework Developer Badge -->
@@ -1302,7 +1302,7 @@ php cna make:ui-module dashboard
 
             <div class="playground-card">
                 <div class="endpoint-tester-row">
-                    <input type="text" id="backendBaseUrl" class="select-endpoint" style="max-width: 320px;" placeholder="Backend Base URL (blank = same origin, or Render URL)" value="">
+                    <input type="text" id="backendBaseUrl" class="select-endpoint" style="max-width: 340px;" placeholder="Backend Base URL" value="https://cna-framework-backend.onrender.com">
                     <select class="select-endpoint" id="endpointSelect">
                         <option value="/api/v1/health">GET /api/v1/health — Diagnostic Health Check</option>
                         <option value="/docs/openapi.json">GET /docs/openapi.json — OpenAPI 3.1 Spec</option>
@@ -1381,7 +1381,10 @@ php cna make:ui-module dashboard
             const select = document.getElementById('endpointSelect');
             const baseInput = document.getElementById('backendBaseUrl');
             const terminal = document.getElementById('terminalOutput');
-            const base = (baseInput ? baseInput.value.trim().replace(/\/+$/, '') : '');
+            let base = (baseInput ? baseInput.value.trim() : '');
+            if (base) {
+                try { base = new URL(base).origin; } catch { base = base.replace(/\/+$/, ''); }
+            }
             const endpoint = base + select.value;
 
             terminal.innerText = `// Sending GET ${endpoint} ...\n`;
