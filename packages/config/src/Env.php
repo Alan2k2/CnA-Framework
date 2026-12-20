@@ -42,6 +42,11 @@ class Env
                 $value = substr($value, 1, -1);
             }
 
+            // Respect existing OS/container environment variables (12-factor compliance for Render/Docker/K8s)
+            if (getenv($key) !== false && !array_key_exists($key, static::$repository)) {
+                continue;
+            }
+
             static::$repository[$key] = $value;
             $_ENV[$key] = $value;
             putenv("{$key}={$value}");

@@ -70,7 +70,7 @@ class AdminStudio
 
         return [
             'app_name' => env('APP_NAME', 'CnA Framework'),
-            'version' => defined('CNA_VERSION') ? CNA_VERSION : '2.1.0',
+            'version' => $this->app->version(),
             'php_version' => $phpVersion,
             'environment' => env('APP_ENV', 'production'),
             'debug' => (bool) env('APP_DEBUG', false),
