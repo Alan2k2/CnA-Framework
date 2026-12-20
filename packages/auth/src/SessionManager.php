@@ -58,6 +58,24 @@ class SessionManager
         return $this->cookieName;
     }
 
+    /**
+     * Build a hardened OWASP ASVS Set-Cookie header value (HttpOnly, SameSite, Secure).
+     */
+    public function cookieHeader(bool $secure = true, string $sameSite = 'Lax', int $maxAge = 7200): string
+    {
+        $parts = [
+            "{$this->cookieName}={$this->id}",
+            'Path=/',
+            "Max-Age={$maxAge}",
+            'HttpOnly',
+            "SameSite={$sameSite}",
+        ];
+        if ($secure) {
+            $parts[] = 'Secure';
+        }
+        return implode('; ', $parts);
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
         if (array_key_exists($key, $this->attributes)) {

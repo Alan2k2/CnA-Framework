@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>The Contract-Driven PHP Framework • Version 3.0</strong><br>
+  <strong>The Contract-Driven PHP Framework • Version 3.0.1</strong><br>
   <em>The Complete Modular Application Platform • Secure • Scalable • Intelligent • Effortless DX</em>
 </p>
 

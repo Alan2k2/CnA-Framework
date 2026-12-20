@@ -13,11 +13,14 @@ class V3EcosystemFeatureTest extends TestCase
         $spec = $this->get('/docs/openapi.json');
         $spec->assertOk()
             ->assertJsonPath('openapi', '3.1.0')
-            ->assertJsonPath('info.version', '3.0.0')
+            ->assertJsonPath('info.version', '3.0.1')
             ->assertJsonStructure(['openapi', 'info', 'paths', 'components']);
 
         $docs = $this->get('/docs');
-        $docs->assertOk()->assertSee('OpenAPI 3.1');
+        $docs->assertOk()
+            ->assertSee('OpenAPI 3.1')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function testAdminInteractiveFeatureToggleAndTracesEndpoints(): void

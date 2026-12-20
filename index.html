@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CnA Framework - Architecture, Features & Command Reference</title>
+    <title>CnA Framework v3.0.1 — Architecture, Features, Security & Command Reference</title>
     <link rel="icon" type="image/png" href="./public/images/cna-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -711,12 +711,13 @@
             <span>CnA Framework</span>
         </a>
         <ul class="nav-links">
+            <li><a href="#v3">v3.0.1 Updates</a></li>
             <li><a href="#architecture">Architecture</a></li>
             <li><a href="#frontend">Frontend Engine</a></li>
-            <li><a href="#features">Features</a></li>
             <li><a href="#commands">Commands</a></li>
             <li><a href="#helpers">Functions</a></li>
             <li><a href="#playground">Live API Tester</a></li>
+            <li><a href="/docs" style="color: var(--success); font-weight: 600;">OpenAPI Docs</a></li>
             <li><a href="/admin" style="color: var(--primary); font-weight: 700;">Admin Studio</a></li>
         </ul>
         <div class="nav-right">
@@ -748,7 +749,7 @@
         <!-- Hero Section -->
         <section class="hero">
             <div class="pill-badge">
-                <span>Version 2.0 Major Update &bull; Frontend Engine &amp; Vite Integration</span>
+                <span>Version 3.0.1 Security &amp; DX Release &bull; Render.com Backend Ready</span>
             </div>
             <div class="hero-logo-container">
                 <div class="hero-logo-card">
@@ -757,13 +758,44 @@
             </div>
             <h1>The Contract-Driven PHP Framework</h1>
             <p class="lead">
-                Built for high-scale APIs, modern web apps, and background workers. Combining Laravel's beloved ergonomics with strict layered architecture, OWASP ASVS Level 2 security, zero-leak DI, native N+1 prevention, and the Version 2.0 Vite-powered Frontend Engine.
+                Built for high-scale APIs, modern web apps, and background workers. Version 3.0.1 delivers effortless Developer Experience—<code>Collection</code>, <code>tinker</code> REPL, unified <code>dev</code> runner, Route Model Binding, ORM Pagination, auto OpenAPI 3.1 <code>/docs</code>, real zero-dep AI providers (OpenAI, Anthropic, Gemini, Ollama), Render.com Docker deployment, and hardened OWASP ASVS Level 2 security.
             </p>
 
             <div class="quick-start-bar">
                 <span class="prompt">$</span>
-                <span class="cmd" id="quickCmd">php cna serve</span>
+                <span class="cmd" id="quickCmd">php cna dev</span>
                 <button class="copy-btn" onclick="copyQuickCmd()">Copy</button>
+            </div>
+        </section>
+
+        <!-- Version 3.0.1 Highlights -->
+        <section id="v3">
+            <div class="section-header">
+                <span class="section-tag" style="background: rgba(52, 211, 153, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.35);">Version 3.0.1 Release</span>
+                <h2 class="section-title">What's New in CnA 3.0.1 (DX, Cloud &amp; Security)</h2>
+                <p class="section-desc">
+                    Zero external runtime dependencies, 155+ automated tests, one-click Render.com Docker backend deployment, and defense-in-depth security updates.
+                </p>
+            </div>
+
+            <div class="frontend-showcase-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div class="feature-card" style="border-top: 3px solid #34d399;">
+                    <div class="feature-icon-wrapper" style="background: rgba(52, 211, 153, 0.15); color: #34d399;">🛡️</div>
+                    <h3>v3.0.1 Security Hardening</h3>
+                    <p>CWE-601 Open Redirect protection in <code>back()</code> &amp; <code>RedirectResponse</code>, constant-time <code>X-Admin-Token</code> mutation guards, TLS 1.2+ &amp; canonical scheme enforcement in <code>HttpClient</code>, and <code>HttpOnly/Secure/SameSite</code> session cookies.</p>
+                </div>
+
+                <div class="feature-card" style="border-top: 3px solid #38bdf8;">
+                    <div class="feature-icon-wrapper" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">⚡</div>
+                    <h3>Effortless Developer Ergonomics</h3>
+                    <p>Fluent <code>Collection</code>, everyday helpers (<code>collect</code>, <code>redirect</code>, <code>session</code>, <code>auth</code>, <code>dd</code>), interactive HTML/JSON debug error pages, wildcard &amp; DB validation rules, <code>UploadedFile</code>, and <code>php cna tinker</code> / <code>make:crud</code>.</p>
+                </div>
+
+                <div class="feature-card" style="border-top: 3px solid #818cf8;">
+                    <div class="feature-icon-wrapper" style="background: rgba(129, 140, 248, 0.15); color: #818cf8;">🤖</div>
+                    <h3>Real AI Providers, OpenAPI &amp; Render</h3>
+                    <p>Zero-dep cURL providers for OpenAI, Anthropic, Gemini &amp; Ollama with <code>structured()</code> JSON, auto-generated OpenAPI 3.1 <code>/docs</code>, SSRF-pinned <code>HttpClient</code>, and production <code>Dockerfile</code> + <code>render.yaml</code> for Render.com.</p>
+                </div>
             </div>
         </section>
 
@@ -907,9 +939,9 @@
                 <div class="feature-card">
                     <div class="feature-icon-wrapper">📦</div>
                     <h3>Strict Modular Monorepo</h3>
-                    <p>31 decoupled packages under the `CnA\` namespace. The contracts package never depends on concrete adapters, ensuring true dependency inversion.</p>
+                    <p>37 decoupled packages under the `CnA\` namespace. The contracts package never depends on concrete adapters, ensuring true dependency inversion.</p>
                     <div class="feature-tags">
-                        <span class="feature-tag">31 Packages</span>
+                        <span class="feature-tag">37 Packages</span>
                         <span class="feature-tag">Pure Contracts</span>
                         <span class="feature-tag">Clean Architecture</span>
                     </div>
@@ -1025,6 +1057,31 @@ php cna make:ui-module dashboard
                             <td><span class="cli-cmd">php cna make:component</span></td>
                             <td class="cli-desc">Generate an accessible server-rendered PHP UI component class extending <code>BaseComponent</code></td>
                             <td style="text-align: right;"><button class="copy-btn" onclick="copyText('php cna make:component UserProfile')">Copy</button></td>
+                        </tr>
+                        <tr data-cat="server">
+                            <td><span class="cli-cmd">php cna dev</span></td>
+                            <td class="cli-desc">Start unified PHP dev server and Vite HMR concurrently in one terminal</td>
+                            <td style="text-align: right;"><button class="copy-btn" onclick="copyText('php cna dev')">Copy</button></td>
+                        </tr>
+                        <tr data-cat="server">
+                            <td><span class="cli-cmd">php cna tinker</span></td>
+                            <td class="cli-desc">Launch interactive PHP REPL booted with the CnA container (supports <code>--execute</code>)</td>
+                            <td style="text-align: right;"><button class="copy-btn" onclick="copyText('php cna tinker')">Copy</button></td>
+                        </tr>
+                        <tr data-cat="make">
+                            <td><span class="cli-cmd">php cna make:crud &lt;Name&gt;</span></td>
+                            <td class="cli-desc">Scaffold complete vertical slice: Migration, Model, Resource &amp; REST Controller</td>
+                            <td style="text-align: right;"><button class="copy-btn" onclick="copyText('php cna make:crud Product --fields=name:string,price:decimal')">Copy</button></td>
+                        </tr>
+                        <tr data-cat="ops server">
+                            <td><span class="cli-cmd">php cna route:cache</span></td>
+                            <td class="cli-desc">Compile controller routes into a fast production cache file (or <code>--clear</code>)</td>
+                            <td style="text-align: right;"><button class="copy-btn" onclick="copyText('php cna route:cache')">Copy</button></td>
+                        </tr>
+                        <tr data-cat="ops">
+                            <td><span class="cli-cmd">php cna api:docs</span></td>
+                            <td class="cli-desc">Auto-generate an OpenAPI 3.1.0 specification JSON file from registered routes</td>
+                            <td style="text-align: right;"><button class="copy-btn" onclick="copyText('php cna api:docs')">Copy</button></td>
                         </tr>
                         <tr data-cat="server">
                             <td><span class="cli-cmd">php cna serve</span></td>
@@ -1208,6 +1265,24 @@ php cna make:ui-module dashboard
                 </div>
 
                 <div class="helper-card">
+                    <div class="helper-sig">collect(iterable $items)</div>
+                    <div class="helper-desc">Create a fluent Collection for mapping, filtering, grouping, and plucking data.</div>
+                    <pre>$ids = collect($orders)->filter(fn($o) => $o->paid)->pluck('id');</pre>
+                </div>
+
+                <div class="helper-card">
+                    <div class="helper-sig">redirect(string $to) / back()</div>
+                    <div class="helper-desc">Return safe RedirectResponses with flash data and CWE-601 open-redirect protection.</div>
+                    <pre>return redirect('/dashboard')->with('status', 'Saved!');</pre>
+                </div>
+
+                <div class="helper-card">
+                    <div class="helper-sig">HttpClient::make()->preventSsrf()</div>
+                    <div class="helper-desc">SSRF-pinned, TLS 1.2+ fluent HTTP client with retries and offline test faking.</div>
+                    <pre>$res = HttpClient::make()->withToken($k)->preventSsrf()->post($url, $data);</pre>
+                </div>
+
+                <div class="helper-card">
                     <div class="helper-sig">bcrypt(string $value, array $options = [])</div>
                     <div class="helper-desc">Securely hash passwords using native algorithms.</div>
                     <pre>$hash = bcrypt('my-secret-password');</pre>
@@ -1227,15 +1302,17 @@ php cna make:ui-module dashboard
 
             <div class="playground-card">
                 <div class="endpoint-tester-row">
+                    <input type="text" id="backendBaseUrl" class="select-endpoint" style="max-width: 320px;" placeholder="Backend Base URL (blank = same origin, or Render URL)" value="">
                     <select class="select-endpoint" id="endpointSelect">
                         <option value="/api/v1/health">GET /api/v1/health — Diagnostic Health Check</option>
+                        <option value="/docs/openapi.json">GET /docs/openapi.json — OpenAPI 3.1 Spec</option>
+                        <option value="/admin/api/overview">GET /admin/api/overview — Admin Studio Telemetry</option>
                         <option value="/api/v1/orders">GET /api/v1/orders — Eager Loaded Orders</option>
-                        <option value="/api/v1/orders/1">GET /api/v1/orders/1 — Fetch Single Order</option>
                     </select>
                     <button class="send-btn" onclick="executeApiCall()">Send Request</button>
                 </div>
 
-                <div class="response-terminal" id="terminalOutput">// Click "Send Request" to test endpoint live...</div>
+                <div class="response-terminal" id="terminalOutput">// Click "Send Request" to test local or Render.com backend endpoint live...</div>
             </div>
         </section>
 
@@ -1267,7 +1344,7 @@ php cna make:ui-module dashboard
                 <img src="./public/images/cna-icon.png" alt="CnA Logo" style="width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);">
                 <strong style="color: #fff; font-size: 1rem;">CnA Framework</strong>
             </div>
-            <p>Version 2.0 Major Update &bull; PHP 8.4+ Architecture &amp; Frontend Engine</p>
+            <p>Version 3.0.1 Security &amp; DX Release &bull; PHP 8.4+ Architecture &bull; Render.com Ready</p>
             <p style="margin-top: 0.5rem;">Open-source software designed & engineered by <strong>Alan Shaju</strong> &bull; Licensed under the <a href="/docs/adr/0001-pdo-database-foundation.md">MIT License</a>.</p>
         </footer>
 
@@ -1302,8 +1379,10 @@ php cna make:ui-module dashboard
 
         async function executeApiCall() {
             const select = document.getElementById('endpointSelect');
+            const baseInput = document.getElementById('backendBaseUrl');
             const terminal = document.getElementById('terminalOutput');
-            const endpoint = select.value;
+            const base = (baseInput ? baseInput.value.trim().replace(/\/+$/, '') : '');
+            const endpoint = base + select.value;
 
             terminal.innerText = `// Sending GET ${endpoint} ...\n`;
 

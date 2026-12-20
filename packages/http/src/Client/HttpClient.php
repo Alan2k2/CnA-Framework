@@ -116,6 +116,12 @@ class HttpClient
         $method = strtoupper($method);
         $pinned = null;
 
+        // Enforce canonical lowercase http/https schemes on all outbound requests (GHSA-f6gg-rchx-xw8j)
+        $parsed = parse_url($url);
+        if ($parsed === false || !isset($parsed['scheme']) || !in_array($parsed['scheme'], ['http', 'https'], true)) {
+            throw new \CnA\Contracts\Exceptions\SecurityException("Outbound HTTP client rejected unsafe or non-canonical URL scheme in [{$url}].");
+        }
+
         if ($this->enforceSsrf) {
             $validator = new SsrfValidator($this->ssrfAllowlist);
             $pinned = $validator->validateAndPin($url);
@@ -197,6 +203,7 @@ class HttpClient
             CURLOPT_FOLLOWLOCATION => !$this->enforceSsrf, // Never blindly follow redirects when SSRF protection is active
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_SSLVERSION => defined('CURL_SSLVERSION_TLSv1_2') ? CURL_SSLVERSION_TLSv1_2 : 6,
             CURLOPT_HTTPHEADER => $formattedHeaders,
             CURLOPT_HEADERFUNCTION => function ($ch, $headerLine) use (&$responseHeaders) {
                 $len = strlen($headerLine);

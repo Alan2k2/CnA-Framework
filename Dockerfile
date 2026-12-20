@@ -1,82 +1,50 @@
-# syntax=docker/dockerfile:1.4
-# Stage 1: Build & Composer Autoload
-FROM php:8.4-cli-alpine AS vendor
-WORKDIR /app
-COPY composer.json ./
-COPY packages ./packages
-COPY skeleton ./skeleton
-RUN apk add --no-cache curl git \
-    && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=2.11.1 \
-    && composer dump-autoload --optimize --no-dev
+# CnA Framework v3.0.1 — Production Render.com Docker Image
+FROM php:8.4-cli-alpine
 
-# Stage 2: Production PHP-FPM Runtime
-FROM php:8.4-fpm-alpine AS runtime
-
-# Install system dependencies & PHP extensions
+# Install required PHP extensions & runtime libraries
 RUN apk add --no-cache \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    libzip-dev \
-    postgresql-dev \
-    icu-dev \
-    oniguruma-dev \
-    linux-headers \
-    $PHPIZE_DEPS \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+        sqlite-dev \
+        curl-dev \
+        oniguruma-dev \
+        icu-dev \
+        postgresql-dev \
+        libzip-dev \
     && docker-php-ext-install -j$(nproc) \
         pdo \
+        pdo_sqlite \
         pdo_mysql \
         pdo_pgsql \
-        pdo_sqlite \
         mbstring \
-        opcache \
-        intl \
-        zip \
-        gd \
         bcmath \
-        pcntl \
-    && apk del $PHPIZE_DEPS
+        intl \
+        opcache
 
-# Production PHP & OPcache Configuration
+# Harden PHP runtime (CVE-2026-115560 / GHSA-658j-r8rw-q6mx mitigation)
 RUN { \
-    echo 'opcache.enable=1'; \
-    echo 'opcache.enable_cli=0'; \
-    echo 'opcache.memory_consumption=256'; \
-    echo 'opcache.interned_strings_buffer=16'; \
-    echo 'opcache.max_accelerated_files=20000'; \
-    echo 'opcache.revalidate_freq=0'; \
-    echo 'opcache.validate_timestamps=0'; \
-    echo 'opcache.save_comments=1'; \
-    echo 'opcache.jit=tracing'; \
-    echo 'opcache.jit_buffer_size=64M'; \
-} > /usr/local/etc/php/conf.d/opcache-recommended.ini
+        echo 'expose_php = Off'; \
+        echo 'display_errors = Off'; \
+        echo 'log_errors = On'; \
+        echo 'session.upload_progress.enabled = 0'; \
+        echo 'session.cookie_httponly = 1'; \
+        echo 'session.cookie_secure = 1'; \
+        echo 'session.cookie_samesite = Lax'; \
+        echo 'opcache.enable = 1'; \
+        echo 'opcache.enable_cli = 1'; \
+    } > /usr/local/etc/php/conf.d/99-cna-security.ini
 
-RUN { \
-    echo 'expose_php=Off'; \
-    echo 'memory_limit=256M'; \
-    echo 'upload_max_filesize=64M'; \
-    echo 'post_max_size=64M'; \
-    echo 'display_errors=Off'; \
-    echo 'log_errors=On'; \
-    echo 'error_log=/dev/stderr'; \
-    echo 'session.upload_progress.enabled=0'; \
-} > /usr/local/etc/php/conf.d/cna-production.ini
+WORKDIR /app
+COPY . /app
 
-WORKDIR /var/www/html
+# Ensure writable storage directories for SQLite, cache, logs, and sessions
+RUN mkdir -p storage/app storage/cache storage/framework/sessions storage/logs \
+    && chmod -R 775 storage \
+    && if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi
 
-# Copy application files
-COPY --chown=www-data:www-data . .
-COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
+# Non-root runtime user for defense-in-depth
+RUN adduser -D -u 10001 cna && chown -R cna:cna /app
+USER cna
 
-# Set non-root execution permissions
-RUN chown -R www-data:www-data /var/www/html/storage \
-    && chmod -R 775 /var/www/html/storage \
-    && chmod +x /var/www/html/cna
+ENV PORT=10000
+EXPOSE 10000
 
-USER www-data
-
-EXPOSE 9000
-
-CMD ["php-fpm"]
-
+CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-10000} -t public server.php"]

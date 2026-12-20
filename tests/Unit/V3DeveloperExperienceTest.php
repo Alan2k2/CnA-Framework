@@ -30,7 +30,7 @@ class V3DeveloperExperienceTest extends TestCase
 {
     public function testVersionIsThreeZeroZero(): void
     {
-        $this->assertEquals('3.0.0', Application::VERSION);
+        $this->assertEquals('3.0.1', Application::VERSION);
     }
 
     public function testCollectionFluentTransformations(): void
@@ -290,5 +290,45 @@ class V3DeveloperExperienceTest extends TestCase
         $this->assertTrue($res instanceof RedirectResponse);
         $this->assertEquals(302, $res->getStatusCode());
         $this->assertEquals('/dashboard', $res->getHeaderLine('Location'));
+
+        // v3.0.1 Security: CWE-601 Open Redirect & CRLF protection
+        $this->assertTrue(RedirectResponse::isSafeRedirectUrl('/orders'));
+        $this->assertTrue(RedirectResponse::isSafeRedirectUrl('https://app.cna.dev/orders', 'app.cna.dev'));
+        $this->assertFalse(RedirectResponse::isSafeRedirectUrl('https://evil.com/phish', 'app.cna.dev'));
+        $this->assertFalse(RedirectResponse::isSafeRedirectUrl('//evil.com/phish', 'app.cna.dev'));
+        $this->assertFalse(RedirectResponse::isSafeRedirectUrl('javascript:alert(1)'));
+
+        $crlfBlocked = false;
+        try {
+            new RedirectResponse("/ok\r\nSet-Cookie: evil=1");
+        } catch (SecurityException) {
+            $crlfBlocked = true;
+        }
+        $this->assertTrue($crlfBlocked, 'RedirectResponse must block CRLF injection.');
+
+        // v3.0.1 Security: HttpClient blocks non-canonical and dangerous schemes
+        $schemeBlocked = false;
+        try {
+            HttpClient::make()->get('file:///etc/passwd');
+        } catch (SecurityException) {
+            $schemeBlocked = true;
+        }
+        $this->assertTrue($schemeBlocked, 'HttpClient must block file:// scheme.');
+
+        $mixedBlocked = false;
+        try {
+            HttpClient::make()->get('hTtPs://example.com/api');
+        } catch (SecurityException) {
+            $mixedBlocked = true;
+        }
+        $this->assertTrue($mixedBlocked, 'HttpClient must reject mixed-case schemes (GHSA-f6gg-rchx-xw8j).');
+
+        // v3.0.1 Security: Hardened session cookie flags
+        $sess = new SessionManager();
+        $sess->start();
+        $cookie = $sess->cookieHeader(true, 'Lax');
+        $this->assertTrue(str_contains($cookie, 'HttpOnly'));
+        $this->assertTrue(str_contains($cookie, 'Secure'));
+        $this->assertTrue(str_contains($cookie, 'SameSite=Lax'));
     }
 }

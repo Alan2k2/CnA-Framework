@@ -22,6 +22,10 @@ class AdminController
 
     public function dashboard(RequestInterface $request): ResponseInterface
     {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+
         if ($request->query('format') === 'json') {
             return $this->overview($request);
         }
@@ -29,16 +33,20 @@ class AdminController
         $data = $this->studio->getDashboardSummary();
         $html = $this->renderHtml($data);
 
-        return new Response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        return new Response($html, 200, $this->securityHeaders());
     }
 
     public function toggleFeature(RequestInterface $request): ResponseInterface
     {
+        if ($denied = $this->guardAdminAccess($request, true)) {
+            return $denied;
+        }
+
         $flag = (string) $request->input('flag', '');
         $enabled = (bool) $request->input('enabled', true);
 
-        if ($flag === '') {
-            return new JsonResponse(['error' => 'Feature flag name is required.'], 422);
+        if ($flag === '' || preg_match('/^[a-zA-Z0-9_.\-]+$/', $flag) !== 1) {
+            return new JsonResponse(['error' => 'Valid feature flag identifier is required.'], 422);
         }
 
         if (function_exists('app') && app()->has(\CnA\Contracts\Features\FeatureFlagManagerInterface::class)) {
@@ -56,6 +64,10 @@ class AdminController
 
     public function traces(RequestInterface $request): ResponseInterface
     {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+
         $spans = [];
         if (function_exists('app') && app()->has(\CnA\Contracts\Telemetry\TracerInterface::class)) {
             $tracer = app(\CnA\Contracts\Telemetry\TracerInterface::class);
@@ -74,7 +86,7 @@ class AdminController
     public function openApiSpec(RequestInterface $request): ResponseInterface
     {
         $router = app(\CnA\Contracts\Routing\RouterInterface::class);
-        $version = app()->has('app') ? app('app')->version() : '3.0.0';
+        $version = app()->has('app') ? app('app')->version() : '3.0.1';
         $generator = new \CnA\Http\OpenApi\OpenApiGenerator($router, 'CnA Framework API', $version);
         return new JsonResponse($generator->generate());
     }
@@ -82,9 +94,47 @@ class AdminController
     public function apiDocs(RequestInterface $request): ResponseInterface
     {
         $router = app(\CnA\Contracts\Routing\RouterInterface::class);
-        $version = app()->has('app') ? app('app')->version() : '3.0.0';
+        $version = app()->has('app') ? app('app')->version() : '3.0.1';
         $generator = new \CnA\Http\OpenApi\OpenApiGenerator($router, 'CnA Framework API', $version);
-        return new Response($generator->renderDocsHtml('/docs/openapi.json'), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        return new Response($generator->renderDocsHtml('/docs/openapi.json'), 200, $this->securityHeaders());
+    }
+
+    /**
+     * Protect Admin Studio endpoints with constant-time X-Admin-Token / Bearer verification when ADMIN_TOKEN is configured
+     * or when mutating state in production.
+     */
+    protected function guardAdminAccess(RequestInterface $request, bool $isMutation): ?ResponseInterface
+    {
+        $configuredToken = function_exists('env') ? (string) env('ADMIN_TOKEN', '') : '';
+        $isProduction = function_exists('app') && app()->has('app') && app('app')->isProduction();
+
+        if ($configuredToken === '' && (!$isProduction || !$isMutation)) {
+            return null;
+        }
+
+        if ($configuredToken === '' && $isProduction && $isMutation) {
+            return new JsonResponse([
+                'error' => 'Admin mutation disabled in production until ADMIN_TOKEN is configured.',
+            ], 403);
+        }
+
+        $provided = (string) ($request->header('x-admin-token') ?? $request->bearerToken() ?? '');
+        if ($provided === '' || !hash_equals($configuredToken, $provided)) {
+            return new JsonResponse(['error' => 'Unauthorized admin access.'], 401);
+        }
+
+        return null;
+    }
+
+    protected function securityHeaders(): array
+    {
+        return [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'DENY',
+            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'Cache-Control' => 'no-store, private',
+        ];
     }
 
     protected function renderHtml(array $data): string

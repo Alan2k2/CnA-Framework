@@ -141,8 +141,15 @@ if (!function_exists('redirect')) {
 if (!function_exists('back')) {
     function back(int $status = 302, string $fallback = '/'): \CnA\Http\RedirectResponse
     {
-        $referer = $_SERVER['HTTP_REFERER'] ?? $fallback;
-        return new \CnA\Http\RedirectResponse($referer, $status);
+        $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        $hostOnly = explode(':', $host)[0];
+
+        $target = \CnA\Http\RedirectResponse::isSafeRedirectUrl($referer, $hostOnly)
+            ? $referer
+            : $fallback;
+
+        return new \CnA\Http\RedirectResponse($target, $status);
     }
 }
 

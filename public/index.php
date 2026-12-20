@@ -7,9 +7,10 @@ if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     require_once __DIR__ . '/../vendor/autoload.php';
 } elseif (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
     require_once __DIR__ . '/../../vendor/autoload.php';
-} else {
-    $cna = file_exists(__DIR__ . '/../cna') ? __DIR__ . '/../cna' : __DIR__ . '/../../cna';
-    require_once $cna;
+} elseif (file_exists(__DIR__ . '/../bootstrap/autoload.php')) {
+    require_once __DIR__ . '/../bootstrap/autoload.php';
+} elseif (file_exists(__DIR__ . '/../../bootstrap/autoload.php')) {
+    require_once __DIR__ . '/../../bootstrap/autoload.php';
 }
 
 $bootstrap = file_exists(__DIR__ . '/../skeleton/bootstrap/app.php')

@@ -36,6 +36,16 @@ if (file_exists($rootPath . '/vendor/autoload.php')) {
             'CnA\\Logging\\' => $rootPath . '/packages/logging/src/',
             'CnA\\Monitoring\\' => $rootPath . '/packages/monitoring/src/',
             'CnA\\Testing\\' => $rootPath . '/packages/testing/src/',
+            'CnA\\View\\' => $rootPath . '/packages/view/src/',
+            'CnA\\Frontend\\' => $rootPath . '/packages/frontend/src/',
+            'CnA\\FrontendReact\\' => $rootPath . '/packages/frontend-react/src/',
+            'CnA\\FrontendVue\\' => $rootPath . '/packages/frontend-vue/src/',
+            'CnA\\Workflow\\' => $rootPath . '/packages/workflow/src/',
+            'CnA\\Tenancy\\' => $rootPath . '/packages/multitenancy/src/',
+            'CnA\\Features\\' => $rootPath . '/packages/feature-flags/src/',
+            'CnA\\Plugins\\' => $rootPath . '/packages/plugin-manager/src/',
+            'CnA\\Devtools\\' => $rootPath . '/packages/devtools/src/',
+            'CnA\\Admin\\' => $rootPath . '/packages/admin/src/',
             'App\\' => $rootPath . '/skeleton/app/',
         ];
 
