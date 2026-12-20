@@ -1302,17 +1302,42 @@ php cna make:ui-module dashboard
 
             <div class="playground-card">
                 <div class="endpoint-tester-row">
-                    <input type="text" id="backendBaseUrl" class="select-endpoint" style="max-width: 340px;" placeholder="Backend Base URL" value="https://cna-framework-backend.onrender.com">
-                    <select class="select-endpoint" id="endpointSelect">
-                        <option value="/api/v1/health">GET /api/v1/health — Diagnostic Health Check</option>
-                        <option value="/docs/openapi.json">GET /docs/openapi.json — OpenAPI 3.1 Spec</option>
-                        <option value="/admin/api/overview">GET /admin/api/overview — Admin Studio Telemetry</option>
-                        <option value="/api/v1/orders">GET /api/v1/orders — Eager Loaded Orders</option>
+                    <select class="select-endpoint" id="httpMethod" style="max-width: 115px; flex-grow: 0;" onchange="toggleBodyEditor()">
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="PATCH">PATCH</option>
+                        <option value="DELETE">DELETE</option>
+                    </select>
+                    <input type="text" id="backendBaseUrl" class="select-endpoint" style="max-width: 310px;" placeholder="Backend Origin URL" value="https://cna-framework-backend.onrender.com">
+                    <select class="select-endpoint" id="endpointSelect" onchange="applyPresetEndpoint()">
+                        <option value="GET|/api/v1/health">GET /api/v1/health — Diagnostic Health Check</option>
+                        <option value="GET|/docs/openapi.json">GET /docs/openapi.json — OpenAPI 3.1 Spec</option>
+                        <option value="GET|/admin/api/overview">GET /admin/api/overview — Admin Studio Telemetry</option>
+                        <option value="GET|/admin/api/routes">GET /admin/api/routes — Registered Routes</option>
+                        <option value="GET|/admin/api/security">GET /admin/api/security — OWASP ASVS Audit</option>
+                        <option value="GET|/admin/api/environment">GET /admin/api/environment — Runtime &amp; Extensions</option>
+                        <option value="GET|/admin/api/traces">GET /admin/api/traces — OpenTelemetry Spans</option>
+                        <option value="POST|/admin/api/features/toggle">POST /admin/api/features/toggle — Toggle Feature Flag</option>
+                        <option value="POST|/admin/api/cache/clear">POST /admin/api/cache/clear — Flush Cache</option>
+                        <option value="GET|/api/v1/orders">GET /api/v1/orders — Eager Loaded Orders</option>
                     </select>
                     <button class="send-btn" onclick="executeApiCall()">Send Request</button>
                 </div>
 
-                <div class="response-terminal" id="terminalOutput">// Click "Send Request" to test local or Render.com backend endpoint live...</div>
+                <div class="endpoint-tester-row" style="margin-bottom: 1rem;">
+                    <input type="text" id="customPath" class="select-endpoint" placeholder="Endpoint Path (e.g. /api/v1/health)" value="/api/v1/health">
+                    <input type="password" id="apiAuthToken" class="select-endpoint" style="max-width: 240px;" placeholder="Optional Bearer / X-Admin-Token">
+                    <input type="text" id="apiTenantId" class="select-endpoint" style="max-width: 170px;" placeholder="Optional X-Tenant-ID">
+                    <button class="copy-btn" onclick="copyTerminalOutput()">Copy Response</button>
+                </div>
+
+                <div id="requestBodyWrap" style="display: none; margin-bottom: 1rem;">
+                    <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:0.4rem; font-family:'JetBrains Mono',monospace;">JSON Request Body</label>
+                    <textarea id="requestBodyInput" rows="4" style="width:100%; background:var(--code-bg); border:1px solid var(--border); border-radius:8px; color:#e2e8f0; padding:0.75rem; font-family:'JetBrains Mono',monospace; font-size:0.84rem;">{"flag": "v3_demo", "enabled": true}</textarea>
+                </div>
+
+                <div class="response-terminal" id="terminalOutput">// Select a method & endpoint (or enter a custom path) and click "Send Request"...</div>
             </div>
         </section>
 
@@ -1377,29 +1402,79 @@ php cna make:ui-module dashboard
             });
         }
 
+        function applyPresetEndpoint() {
+            const val = document.getElementById('endpointSelect').value;
+            const [method, path] = val.split('|');
+            document.getElementById('httpMethod').value = method || 'GET';
+            document.getElementById('customPath').value = path || '/api/v1/health';
+            toggleBodyEditor();
+        }
+
+        function toggleBodyEditor() {
+            const method = document.getElementById('httpMethod').value;
+            const wrap = document.getElementById('requestBodyWrap');
+            wrap.style.display = ['POST', 'PUT', 'PATCH'].includes(method) ? 'block' : 'none';
+        }
+
+        function copyTerminalOutput() {
+            const text = document.getElementById('terminalOutput').innerText;
+            navigator.clipboard.writeText(text);
+        }
+
         async function executeApiCall() {
-            const select = document.getElementById('endpointSelect');
+            const method = document.getElementById('httpMethod').value;
             const baseInput = document.getElementById('backendBaseUrl');
+            const pathInput = document.getElementById('customPath');
+            const tokenInput = document.getElementById('apiAuthToken');
+            const tenantInput = document.getElementById('apiTenantId');
+            const bodyInput = document.getElementById('requestBodyInput');
             const terminal = document.getElementById('terminalOutput');
+
             let base = (baseInput ? baseInput.value.trim() : '');
             if (base) {
                 try { base = new URL(base).origin; } catch { base = base.replace(/\/+$/, ''); }
             }
-            const endpoint = base + select.value;
+            const path = '/' + (pathInput.value.trim() || '/api/v1/health').replace(/^\/+/, '');
+            const endpoint = base + path;
 
-            terminal.innerText = `// Sending GET ${endpoint} ...\n`;
+            const headers = { 'Accept': 'application/json' };
+            const tok = tokenInput ? tokenInput.value.trim() : '';
+            if (tok) {
+                headers['Authorization'] = 'Bearer ' + tok;
+                headers['X-Admin-Token'] = tok;
+            }
+            const tenant = tenantInput ? tenantInput.value.trim() : '';
+            if (tenant) {
+                headers['X-Tenant-ID'] = tenant;
+            }
+
+            const fetchOpts = { method, headers };
+            if (['POST', 'PUT', 'PATCH'].includes(method)) {
+                headers['Content-Type'] = 'application/json';
+                fetchOpts.body = bodyInput ? bodyInput.value : '{}';
+            }
+
+            terminal.innerText = `// Sending ${method} ${endpoint} ...\n`;
 
             try {
                 const start = performance.now();
-                const res = await fetch(endpoint, {
-                    headers: { 'Accept': 'application/json' }
-                });
+                const res = await fetch(endpoint, fetchOpts);
                 const elapsed = (performance.now() - start).toFixed(1);
-                const data = await res.json();
+                const rawText = await res.text();
+                const contentType = res.headers.get('content-type') || 'unknown';
+                const headerSummary = `// HTTP Status: ${res.status} ${res.statusText} (${elapsed}ms | ${rawText.length} bytes)\n// Content-Type: ${contentType}\n\n`;
 
-                terminal.innerText = `// HTTP Status: ${res.status} ${res.statusText} (${elapsed}ms)\n// Headers: Content-Type: ${res.headers.get('content-type')}\n\n` + JSON.stringify(data, null, 2);
+                try {
+                    const parsed = JSON.parse(rawText);
+                    terminal.innerText = headerSummary + JSON.stringify(parsed, null, 2);
+                } catch {
+                    const note = res.status >= 500
+                        ? '// Note: Backend returned HTML (Render free tier may be waking up from cold start — retry in a few seconds).\n\n'
+                        : '// Note: Endpoint returned non-JSON content.\n\n';
+                    terminal.innerText = headerSummary + note + rawText.slice(0, 1200);
+                }
             } catch (err) {
-                terminal.innerText = `// Error: ${err.message}`;
+                terminal.innerText = `// Network Error: ${err.message}\n// Verify backend origin URL and CORS policy.`;
             }
         }
     </script>

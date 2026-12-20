@@ -83,6 +83,96 @@ class AdminController
         ]);
     }
 
+    public function routes(RequestInterface $request): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+
+        $items = [];
+        if (function_exists('app') && app()->has(\CnA\Contracts\Routing\RouterInterface::class)) {
+            $router = app(\CnA\Contracts\Routing\RouterInterface::class);
+            foreach ($router->getRoutes() as $route) {
+                $items[] = [
+                    'methods' => $route->getMethods(),
+                    'uri' => '/' . ltrim($route->getUri(), '/'),
+                    'name' => $route->getName(),
+                    'middleware' => $route->getMiddleware(),
+                ];
+            }
+        }
+
+        return new JsonResponse([
+            'total' => count($items),
+            'routes' => $items,
+        ]);
+    }
+
+    public function security(RequestInterface $request): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+
+        $basePath = function_exists('app') && app()->has('app') ? app('app')->basePath() : dirname(__DIR__, 3);
+        $auditor = new \CnA\Security\SecurityAuditor($basePath);
+        $report = $auditor->runFullAudit();
+
+        return new JsonResponse($report);
+    }
+
+    public function environment(RequestInterface $request): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, false)) {
+            return $denied;
+        }
+
+        $extensions = ['pdo', 'pdo_sqlite', 'pdo_mysql', 'pdo_pgsql', 'openssl', 'mbstring', 'json', 'curl', 'intl', 'bcmath'];
+        $loaded = [];
+        foreach ($extensions as $ext) {
+            $loaded[$ext] = extension_loaded($ext);
+        }
+
+        return new JsonResponse([
+            'version' => function_exists('app') && app()->has('app') ? app('app')->version() : '3.0.1',
+            'php_version' => PHP_VERSION,
+            'sapi' => PHP_SAPI,
+            'os' => PHP_OS_FAMILY,
+            'environment' => function_exists('env') ? env('APP_ENV', 'production') : 'production',
+            'debug' => function_exists('env') ? (bool) env('APP_DEBUG', false) : false,
+            'app_key_configured' => function_exists('env') && (string) env('APP_KEY', '') !== '',
+            'admin_token_configured' => function_exists('env') && (string) env('ADMIN_TOKEN', '') !== '',
+            'session_upload_progress_disabled' => ini_get('session.upload_progress.enabled') !== '1',
+            'openssl' => defined('OPENSSL_VERSION_TEXT') ? OPENSSL_VERSION_TEXT : 'unknown',
+            'sqlite' => class_exists(\SQLite3::class) ? \SQLite3::version()['versionString'] : 'N/A',
+            'libcurl' => extension_loaded('curl') ? (curl_version()['version'] ?? 'unknown') : 'N/A',
+            'memory_limit' => ini_get('memory_limit'),
+            'extensions' => $loaded,
+        ]);
+    }
+
+    public function clearCache(RequestInterface $request): ResponseInterface
+    {
+        if ($denied = $this->guardAdminAccess($request, true)) {
+            return $denied;
+        }
+
+        $cleared = false;
+        if (function_exists('app') && app()->has(\CnA\Contracts\Cache\CacheInterface::class)) {
+            $cache = app(\CnA\Contracts\Cache\CacheInterface::class);
+            if (method_exists($cache, 'clear')) {
+                $cache->clear();
+                $cleared = true;
+            }
+        }
+
+        return new JsonResponse([
+            'cleared' => $cleared,
+            'timestamp' => time(),
+            'message' => $cleared ? 'Application cache flushed successfully.' : 'Cache store not configured.',
+        ]);
+    }
+
     public function openApiSpec(RequestInterface $request): ResponseInterface
     {
         $router = app(\CnA\Contracts\Routing\RouterInterface::class);

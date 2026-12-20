@@ -36,6 +36,20 @@ class V3EcosystemFeatureTest extends TestCase
 
         $traces = $this->get('/admin/api/traces');
         $traces->assertOk()->assertJsonStructure(['correlation_id', 'spans_count', 'spans']);
+
+        $routes = $this->get('/admin/api/routes');
+        $routes->assertOk()->assertJsonStructure(['total', 'routes']);
+
+        $env = $this->get('/admin/api/environment');
+        $env->assertOk()
+            ->assertJsonPath('version', '3.0.1')
+            ->assertJsonStructure(['php_version', 'extensions', 'openssl', 'sqlite']);
+
+        $sec = $this->get('/admin/api/security');
+        $sec->assertOk()->assertJsonStructure(['status']);
+
+        $cache = $this->post('/admin/api/cache/clear');
+        $cache->assertOk()->assertJsonStructure(['cleared', 'timestamp', 'message']);
     }
 
     public function testContentNegotiatedHtmlErrorPageForBrowserRequests(): void

@@ -128,6 +128,50 @@
                 }
             }
         },
+        "/admin/api/routes": {
+            "get": {
+                "summary": "admin.api.routes",
+                "operationId": "admin_api_routes",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/admin/api/security": {
+            "get": {
+                "summary": "admin.api.security",
+                "operationId": "admin_api_security",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/admin/api/environment": {
+            "get": {
+                "summary": "admin.api.environment",
+                "operationId": "admin_api_environment",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/admin/api/traces": {
+            "get": {
+                "summary": "admin.api.traces",
+                "operationId": "admin_api_traces",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
         "/admin/api/features/toggle": {
             "post": {
                 "summary": "admin.api.features.toggle",
@@ -148,13 +192,22 @@
                 }
             }
         },
-        "/admin/api/traces": {
-            "get": {
-                "summary": "admin.api.traces",
-                "operationId": "admin_api_traces",
+        "/admin/api/cache/clear": {
+            "post": {
+                "summary": "admin.api.cache.clear",
+                "operationId": "admin_api_cache_clear",
                 "responses": {
                     "200": {
                         "description": "Successful response"
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
                     }
                 }
             }

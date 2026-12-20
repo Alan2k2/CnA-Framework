@@ -3,31 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CnA Admin Studio v3.0.1 — Ecosystem Telemetry</title>
+    <title>CnA Admin Studio v3.0.1 — Interactive Ecosystem Cockpit</title>
     <link rel="icon" type="image/png" href="../public/images/cna-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        :root { --bg:#090d16; --surface:#0f172a; --border:rgba(148,163,184,0.14); --text:#f8fafc; --muted:#94a3b8; --primary:#38bdf8; --success:#34d399; }
+        :root {
+            --bg:#090d16; --surface:#0f172a; --elev:#1e293b; --border:rgba(148,163,184,0.14);
+            --text:#f8fafc; --muted:#94a3b8; --primary:#38bdf8; --accent:#818cf8;
+            --success:#34d399; --warning:#fbbf24; --danger:#f87171; --code:#060911;
+        }
         * { box-sizing:border-box; margin:0; padding:0; }
-        body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); }
-        nav { padding:1rem 2rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:rgba(9,13,22,0.9); }
+        body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+        nav {
+            position:sticky; top:0; z-index:50; backdrop-filter:blur(14px);
+            padding:0.9rem 2rem; border-bottom:1px solid var(--border);
+            display:flex; justify-content:space-between; align-items:center; background:rgba(9,13,22,0.9);
+        }
         nav a { color:var(--muted); text-decoration:none; font-weight:600; margin-left:1.25rem; font-size:0.9rem; }
         nav a:hover, nav a.active { color:var(--primary); }
-        .brand { color:#fff; font-weight:800; display:flex; align-items:center; gap:0.65rem; margin-left:0 !important; }
+        .brand { color:#fff; font-weight:800; display:flex; align-items:center; gap:0.65rem; margin-left:0 !important; font-size:1.05rem; }
         .brand img { width:30px; height:30px; border-radius:7px; }
-        .wrap { max-width:980px; margin:0 auto; padding:2.5rem 1.5rem; }
-        h1 { font-size:1.9rem; margin-bottom:0.4rem; }
-        .sub { color:var(--muted); margin-bottom:1.75rem; }
-        .bar { display:flex; gap:0.75rem; margin-bottom:1.75rem; flex-wrap:wrap; }
-        input { flex:1; min-width:260px; background:#060911; border:1px solid var(--border); color:#fff; padding:0.65rem 1rem; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:0.85rem; }
-        button { background:linear-gradient(135deg,#38bdf8,#818cf8); color:#000; font-weight:700; border:none; padding:0.65rem 1.25rem; border-radius:8px; cursor:pointer; }
-        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:1.5rem; }
-        .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.25rem; }
-        .lbl { color:var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; }
-        .val { font-size:1.45rem; font-weight:800; margin-top:0.35rem; color:var(--primary); }
-        pre { background:#060911; border:1px solid var(--border); border-radius:12px; padding:1.25rem; font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:#a5f3fc; overflow:auto; }
+        .wrap { max-width:1160px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+        .header-row { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
+        h1 { font-size:1.85rem; font-weight:800; letter-spacing:-0.02em; }
+        .sub { color:var(--muted); font-size:0.92rem; margin-top:0.25rem; }
+        .status-pill {
+            display:inline-flex; align-items:center; gap:0.45rem;
+            padding:0.35rem 0.8rem; border-radius:999px; font-size:0.78rem; font-weight:700;
+            background:rgba(56,189,248,0.12); color:var(--primary); border:1px solid rgba(56,189,248,0.28);
+        }
+        .bar {
+            display:flex; gap:0.65rem; margin-bottom:1.5rem; flex-wrap:wrap; align-items:center;
+            background:var(--surface); border:1px solid var(--border); padding:0.9rem; border-radius:12px;
+        }
+        input, select {
+            background:var(--code); border:1px solid var(--border); color:#fff;
+            padding:0.6rem 0.9rem; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:0.83rem;
+        }
+        .bar input.url { flex:1; min-width:260px; }
+        .btn {
+            background:linear-gradient(135deg,#38bdf8,#818cf8); color:#000; font-weight:700;
+            border:none; padding:0.6rem 1.1rem; border-radius:8px; cursor:pointer; font-size:0.84rem;
+        }
+        .btn:hover { opacity:0.92; }
+        .btn-sec {
+            background:var(--elev); color:var(--text); border:1px solid var(--border);
+            padding:0.55rem 0.95rem; border-radius:8px; cursor:pointer; font-size:0.82rem; font-weight:600;
+        }
+        .btn-sec:hover { border-color:var(--primary); color:var(--primary); }
+        .btn-danger {
+            background:rgba(248,113,113,0.16); color:var(--danger); border:1px solid rgba(248,113,113,0.35);
+            padding:0.55rem 0.95rem; border-radius:8px; cursor:pointer; font-size:0.82rem; font-weight:700;
+        }
+        .tabs { display:flex; gap:0.5rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; flex-wrap:wrap; }
+        .tab-btn {
+            background:transparent; border:none; border-bottom:2px solid transparent;
+            color:var(--muted); padding:0.7rem 1.1rem; font-weight:700; font-size:0.88rem; cursor:pointer;
+        }
+        .tab-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+        .tab-panel { display:none; }
+        .tab-panel.active { display:block; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:0.9rem; margin-bottom:1.4rem; }
+        .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.2rem; }
+        .lbl { color:var(--muted); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; }
+        .val { font-size:1.35rem; font-weight:800; margin-top:0.35rem; color:var(--primary); }
+        .panel-box { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1.25rem; }
+        .panel-title { font-size:1rem; font-weight:700; margin-bottom:0.85rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; }
+        table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+        th { text-align:left; padding:0.65rem 0.85rem; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:0.72rem; text-transform:uppercase; border-bottom:1px solid var(--border); }
+        td { padding:0.65rem 0.85rem; border-bottom:1px solid var(--border); font-family:'JetBrains Mono',monospace; }
+        tr:last-child td { border-bottom:none; }
+        .badge { display:inline-block; padding:0.18rem 0.5rem; border-radius:5px; font-size:0.72rem; font-weight:700; }
+        .b-ok { background:rgba(52,211,153,0.16); color:var(--success); }
+        .b-warn { background:rgba(251,191,36,0.16); color:var(--warning); }
+        .b-err { background:rgba(248,113,113,0.16); color:var(--danger); }
+        .b-info { background:rgba(56,189,248,0.16); color:var(--primary); }
+        pre {
+            background:var(--code); border:1px solid var(--border); border-radius:10px;
+            padding:1rem; font-family:'JetBrains Mono',monospace; font-size:0.8rem;
+            color:#a5f3fc; overflow:auto; max-height:420px; white-space:pre-wrap;
+        }
+        .ext-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:0.6rem; }
+        .ext-chip { background:var(--code); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.75rem; display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:0.78rem; }
     </style>
 </head>
 <body>
@@ -39,42 +98,272 @@
             <a href="./index.html" class="active">Admin Studio</a>
         </div>
     </nav>
+
     <div class="wrap">
-        <h1>CnA Admin Studio v3.0.1</h1>
-        <p class="sub">Connect to your live Render.com or local CnA PHP backend to inspect real-time telemetry, security status, feature flags, and OpenTelemetry traces.</p>
+        <div class="header-row">
+            <div>
+                <h1>CnA Admin Studio v3.0.1</h1>
+                <p class="sub">Interactive telemetry, routes explorer, live OWASP ASVS security auditor, feature flags, and cache controls.</p>
+            </div>
+            <div style="display:flex; gap:0.6rem; align-items:center;">
+                <span class="status-pill" id="connStatus">Ready to connect</span>
+                <button class="btn-sec" id="autoRefreshBtn" onclick="toggleAutoRefresh()">Auto-Refresh: OFF</button>
+            </div>
+        </div>
+
         <div class="bar">
-            <input id="backend" value="https://cna-framework-backend.onrender.com" placeholder="Backend Origin URL (e.g. https://cna-framework-backend.onrender.com)">
-            <input id="token" type="password" placeholder="Optional X-Admin-Token" style="max-width:240px;">
-            <button onclick="loadTelemetry()">Connect &amp; Load</button>
+            <input id="backend" class="url" value="https://cna-framework-backend.onrender.com" placeholder="Backend Origin URL (e.g. https://cna-framework-backend.onrender.com)">
+            <input id="token" type="password" placeholder="Optional X-Admin-Token" style="width:220px;">
+            <button class="btn" onclick="loadAll()">Connect &amp; Sync All</button>
+            <button class="btn-danger" onclick="flushCache()">Flush Cache</button>
         </div>
-        <div class="grid">
-            <div class="card"><div class="lbl">Framework Version</div><div class="val" id="v">3.0.1</div></div>
-            <div class="card"><div class="lbl">Security Status</div><div class="val" id="sec" style="color:var(--success)">ASVS L2</div></div>
-            <div class="card"><div class="lbl">Packages</div><div class="val">37</div></div>
-            <div class="card"><div class="lbl">Automated Tests</div><div class="val" style="color:var(--success)">155 Passing</div></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+            <button class="tab-btn" onclick="switchTab('routes', this)">Routes Explorer</button>
+            <button class="tab-btn" onclick="switchTab('security', this)">Security Audit</button>
+            <button class="tab-btn" onclick="switchTab('features', this)">Feature Flags</button>
+            <button class="tab-btn" onclick="switchTab('runtime', this)">Runtime &amp; Traces</button>
         </div>
-        <pre id="raw">// Enter your Render.com or local backend URL above and click "Connect & Load" to stream /admin/api/overview live.</pre>
+
+        <!-- Tab 1: Overview -->
+        <div id="tab-overview" class="tab-panel active">
+            <div class="grid">
+                <div class="card"><div class="lbl">Framework Version</div><div class="val" id="v">3.0.1</div></div>
+                <div class="card"><div class="lbl">PHP Runtime</div><div class="val" id="php">-</div></div>
+                <div class="card"><div class="lbl">Environment</div><div class="val" id="env">-</div></div>
+                <div class="card"><div class="lbl">Database</div><div class="val" id="db" style="color:var(--success)">-</div></div>
+                <div class="card"><div class="lbl">Security Status</div><div class="val" id="sec">-</div></div>
+                <div class="card"><div class="lbl">Memory Usage</div><div class="val" id="mem">-</div></div>
+            </div>
+            <div class="panel-box">
+                <div class="panel-title"><span>Live Overview Telemetry JSON</span><button class="btn-sec" onclick="loadOverview()">Refresh</button></div>
+                <pre id="rawOverview">// Click "Connect & Sync All" to fetch live telemetry from /admin/api/overview</pre>
+            </div>
+        </div>
+
+        <!-- Tab 2: Routes Explorer -->
+        <div id="tab-routes" class="tab-panel">
+            <div class="panel-box">
+                <div class="panel-title">
+                    <span>Registered HTTP Routes (<span id="routeCount">0</span>)</span>
+                    <div style="display:flex; gap:0.5rem;">
+                        <input id="routeFilter" placeholder="Filter URI or name..." oninput="renderRoutes()" style="width:220px;">
+                        <button class="btn-sec" onclick="loadRoutes()">Refresh</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Methods</th><th>URI</th><th>Name</th><th>Middleware</th></tr></thead>
+                        <tbody id="routesBody"><tr><td colspan="4" style="color:var(--muted)">Click "Connect & Sync All" to inspect routes.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Security Audit -->
+        <div id="tab-security" class="tab-panel">
+            <div class="panel-box">
+                <div class="panel-title"><span>Live OWASP ASVS Security Audit</span><button class="btn-sec" onclick="loadSecurity()">Run Live Audit</button></div>
+                <pre id="rawSecurity">// Click "Run Live Audit" to query /admin/api/security</pre>
+            </div>
+        </div>
+
+        <!-- Tab 4: Feature Flags -->
+        <div id="tab-features" class="tab-panel">
+            <div class="panel-box">
+                <div class="panel-title"><span>Toggle or Define Feature Flag Live</span></div>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:1rem;">
+                    <input id="flagName" placeholder="flag_name (e.g. v3_beta_ui)" style="flex:1; min-width:220px;">
+                    <select id="flagState">
+                        <option value="true">Enabled (true)</option>
+                        <option value="false">Disabled (false)</option>
+                    </select>
+                    <button class="btn" onclick="toggleFlag()">Apply Flag</button>
+                </div>
+                <pre id="flagResult">// Requires ADMIN_TOKEN in production. Toggle results appear here.</pre>
+            </div>
+        </div>
+
+        <!-- Tab 5: Runtime & Traces -->
+        <div id="tab-runtime" class="tab-panel">
+            <div class="panel-box">
+                <div class="panel-title"><span>PHP Extensions &amp; Runtime Diagnostics</span><button class="btn-sec" onclick="loadRuntime()">Refresh</button></div>
+                <div id="extGrid" class="ext-grid" style="margin-bottom:1rem;"></div>
+                <pre id="rawEnv">// Environment & library versions (OpenSSL, SQLite, libcurl) appear here.</pre>
+            </div>
+            <div class="panel-box">
+                <div class="panel-title"><span>OpenTelemetry Traces</span><button class="btn-sec" onclick="loadTraces()">Refresh</button></div>
+                <pre id="rawTraces">// Click Refresh to inspect /admin/api/traces</pre>
+            </div>
+        </div>
     </div>
+
     <script>
-        async function loadTelemetry() {
+        let cachedRoutes = [];
+        let refreshTimer = null;
+
+        function getOrigin() {
             let base = document.getElementById('backend').value.trim();
-            const token = document.getElementById('token').value.trim();
-            const raw = document.getElementById('raw');
-            if (!base) { raw.textContent = '// Please enter a backend URL first.'; return; }
+            if (!base) return '';
             try { base = new URL(base).origin; } catch { base = base.replace(/\/+$/, ''); }
             document.getElementById('backend').value = base;
-            const headers = { 'Accept': 'application/json' };
-            if (token) headers['X-Admin-Token'] = token;
-            raw.textContent = '// Fetching ' + base + '/admin/api/overview ...';
+            return base;
+        }
+
+        function getHeaders(isJson = false) {
+            const h = { 'Accept': 'application/json' };
+            const tok = document.getElementById('token').value.trim();
+            if (tok) h['X-Admin-Token'] = tok;
+            if (isJson) h['Content-Type'] = 'application/json';
+            return h;
+        }
+
+        async function safeFetchJson(path, options = {}) {
+            const origin = getOrigin();
+            if (!origin) throw new Error('Enter a valid backend URL first.');
+            const res = await fetch(origin + path, options);
+            const text = await res.text();
+            let parsed = null;
+            try { parsed = JSON.parse(text); } catch {}
+            return { ok: res.ok, status: res.status, statusText: res.statusText, data: parsed, raw: text };
+        }
+
+        function switchTab(id, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + id).classList.add('active');
+        }
+
+        async function loadOverview() {
+            const pill = document.getElementById('connStatus');
+            const out = document.getElementById('rawOverview');
+            pill.textContent = 'Connecting...';
             try {
-                const res = await fetch(base + '/admin/api/overview', { headers });
-                const data = await res.json();
-                if (data.version) document.getElementById('v').textContent = data.version;
-                if (data.security_status) document.getElementById('sec').textContent = data.security_status;
-                raw.textContent = JSON.stringify(data, null, 2);
+                const r = await safeFetchJson('/admin/api/overview', { headers: getHeaders() });
+                if (!r.data) {
+                    pill.textContent = 'Non-JSON (' + r.status + ')';
+                    out.textContent = `// HTTP ${r.status} ${r.statusText} (Backend may be cold-starting on Render)\n\n` + r.raw.slice(0, 600);
+                    return;
+                }
+                const d = r.data;
+                document.getElementById('v').textContent = d.version || '-';
+                document.getElementById('php').textContent = d.php_version || '-';
+                document.getElementById('env').textContent = d.environment || '-';
+                document.getElementById('db').textContent = d.database_status || '-';
+                document.getElementById('sec').textContent = d.security_status || '-';
+                document.getElementById('sec').style.color = d.security_status === 'PASS' ? 'var(--success)' : 'var(--warning)';
+                document.getElementById('mem').textContent = (d.memory_usage_mb ?? '-') + ' MB';
+                pill.textContent = 'Connected (' + r.status + ')';
+                out.textContent = JSON.stringify(d, null, 2);
             } catch (e) {
-                raw.textContent = '// Connection failed: ' + e.message;
+                pill.textContent = 'Disconnected';
+                out.textContent = '// Connection failed: ' + e.message;
             }
+        }
+
+        async function loadRoutes() {
+            const body = document.getElementById('routesBody');
+            try {
+                const r = await safeFetchJson('/admin/api/routes', { headers: getHeaders() });
+                if (!r.data || !r.data.routes) {
+                    body.innerHTML = `<tr><td colspan="4">HTTP ${r.status}: Unable to parse routes JSON.</td></tr>`;
+                    return;
+                }
+                cachedRoutes = r.data.routes;
+                document.getElementById('routeCount').textContent = cachedRoutes.length;
+                renderRoutes();
+            } catch (e) {
+                body.innerHTML = `<tr><td colspan="4">Error: ${e.message}</td></tr>`;
+            }
+        }
+
+        function renderRoutes() {
+            const q = (document.getElementById('routeFilter').value || '').toLowerCase();
+            const body = document.getElementById('routesBody');
+            const filtered = cachedRoutes.filter(r =>
+                r.uri.toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q)
+            );
+            body.innerHTML = filtered.map(r => `
+                <tr>
+                    <td>${(r.methods || []).map(m => `<span class="badge b-info">${m}</span>`).join(' ')}</td>
+                    <td>${r.uri}</td>
+                    <td style="color:var(--muted)">${r.name || '-'}</td>
+                    <td style="color:var(--muted)">${(r.middleware || []).join(', ') || '-'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4">No matching routes.</td></tr>';
+        }
+
+        async function loadSecurity() {
+            const out = document.getElementById('rawSecurity');
+            out.textContent = '// Running OWASP ASVS security audit...';
+            try {
+                const r = await safeFetchJson('/admin/api/security', { headers: getHeaders() });
+                out.textContent = r.data ? JSON.stringify(r.data, null, 2) : `// HTTP ${r.status}\n` + r.raw.slice(0, 600);
+            } catch (e) { out.textContent = '// Error: ' + e.message; }
+        }
+
+        async function loadRuntime() {
+            const out = document.getElementById('rawEnv');
+            const grid = document.getElementById('extGrid');
+            try {
+                const r = await safeFetchJson('/admin/api/environment', { headers: getHeaders() });
+                if (r.data && r.data.extensions) {
+                    grid.innerHTML = Object.entries(r.data.extensions).map(([k, v]) =>
+                        `<div class="ext-chip"><span>${k}</span><span class="badge ${v ? 'b-ok' : 'b-err'}">${v ? 'ON' : 'OFF'}</span></div>`
+                    ).join('');
+                }
+                out.textContent = r.data ? JSON.stringify(r.data, null, 2) : `// HTTP ${r.status}\n` + r.raw.slice(0, 600);
+            } catch (e) { out.textContent = '// Error: ' + e.message; }
+        }
+
+        async function loadTraces() {
+            const out = document.getElementById('rawTraces');
+            try {
+                const r = await safeFetchJson('/admin/api/traces', { headers: getHeaders() });
+                out.textContent = r.data ? JSON.stringify(r.data, null, 2) : `// HTTP ${r.status}\n` + r.raw.slice(0, 600);
+            } catch (e) { out.textContent = '// Error: ' + e.message; }
+        }
+
+        async function toggleFlag() {
+            const flag = document.getElementById('flagName').value.trim();
+            const enabled = document.getElementById('flagState').value === 'true';
+            const out = document.getElementById('flagResult');
+            if (!flag) { out.textContent = '// Enter a feature flag name first.'; return; }
+            try {
+                const r = await safeFetchJson('/admin/api/features/toggle', {
+                    method: 'POST',
+                    headers: getHeaders(true),
+                    body: JSON.stringify({ flag, enabled })
+                });
+                out.textContent = `// HTTP ${r.status}\n` + (r.data ? JSON.stringify(r.data, null, 2) : r.raw.slice(0, 500));
+            } catch (e) { out.textContent = '// Error: ' + e.message; }
+        }
+
+        async function flushCache() {
+            const out = document.getElementById('rawOverview');
+            try {
+                const r = await safeFetchJson('/admin/api/cache/clear', { method: 'POST', headers: getHeaders(true) });
+                out.textContent = `// Cache Flush (HTTP ${r.status})\n` + (r.data ? JSON.stringify(r.data, null, 2) : r.raw.slice(0, 500));
+            } catch (e) { out.textContent = '// Cache Flush Error: ' + e.message; }
+        }
+
+        function toggleAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+                refreshTimer = null;
+                btn.textContent = 'Auto-Refresh: OFF';
+            } else {
+                refreshTimer = setInterval(loadOverview, 5000);
+                btn.textContent = 'Auto-Refresh: ON (5s)';
+                loadOverview();
+            }
+        }
+
+        async function loadAll() {
+            await Promise.all([loadOverview(), loadRoutes(), loadSecurity(), loadRuntime(), loadTraces()]);
         }
     </script>
 </body>
