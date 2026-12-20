@@ -1,0 +1,185 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "",
+        "version": "3.0.1",
+        "description": "Auto-generated OpenAPI 3.1 specification by CnA Framework."
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "paths": {
+        "/api/v1/health": {
+            "get": {
+                "summary": "health.check",
+                "operationId": "health_check",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "summary": "auth.login",
+                "operationId": "auth_login",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/orders": {
+            "get": {
+                "summary": "orders.index",
+                "operationId": "orders_index",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            },
+            "post": {
+                "summary": "orders.store",
+                "operationId": "orders_store",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{id}": {
+            "get": {
+                "summary": "orders.show",
+                "operationId": "orders_show",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
+        "/": {
+            "get": {
+                "summary": "home",
+                "operationId": "home",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/admin": {
+            "get": {
+                "summary": "admin.dashboard",
+                "operationId": "admin_dashboard",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/admin/api/overview": {
+            "get": {
+                "summary": "admin.api.overview",
+                "operationId": "admin_api_overview",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/admin/api/features/toggle": {
+            "post": {
+                "summary": "admin.api.features.toggle",
+                "operationId": "admin_api_features_toggle",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/api/traces": {
+            "get": {
+                "summary": "admin.api.traces",
+                "operationId": "admin_api_traces",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/docs": {
+            "get": {
+                "summary": "api.docs",
+                "operationId": "api_docs",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        },
+        "/docs/openapi.json": {
+            "get": {
+                "summary": "api.docs.spec",
+                "operationId": "api_docs_spec",
+                "responses": {
+                    "200": {
+                        "description": "Successful response"
+                    }
+                }
+            }
+        }
+    }
+}
