@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>The Contract-Driven PHP Framework • Version 4.0</strong><br>
-  <em>Distributed Infrastructure • Autonomous AI Agents • Native MCP Server • OWASP ASVS L2</em>
+  <em>Laravel-Style Ergonomics • Distributed Infrastructure • Autonomous AI Agents &amp; MCP • OWASP ASVS Level 2</em>
 </p>
 
 <p align="center">
@@ -14,233 +14,137 @@
   <a href="https://github.com/Alan2k2/CnA-Framework/actions"><img src="https://img.shields.io/badge/CI-Passing-34d399.svg?style=flat-square" alt="CI Status"></a>
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.4%2B-818cf8.svg?style=flat-square" alt="PHP Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3%20%2F%20Commercial-38bdf8.svg?style=flat-square" alt="Dual License: AGPLv3 / Commercial"></a>
-  <a href="https://owasp.org/www-project-application-security-verification-standard/"><img src="https://img.shields.io/badge/OWASP%20ASVS-Level%202%20Compliant-34d399.svg?style=flat-square" alt="OWASP ASVS"></a>
-  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Frontend-Vite%20Engine-06b6d4.svg?style=flat-square" alt="Vite Engine"></a>
+  <a href="https://owasp.org/www-project-application-security-verification-standard/"><img src="https://img.shields.io/badge/OWASP%20ASVS-Level%202-34d399.svg?style=flat-square" alt="OWASP ASVS"></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Frontend-Vite%206-06b6d4.svg?style=flat-square" alt="Vite 6"></a>
 </p>
 
 ---
 
 ## 🌟 About CnA Framework (Version 4.0)
 
-**CnA Framework 4.0** is a contract-driven, high-performance PHP 8.4+ **Complete Modular Application Platform** built for mission-critical web applications, high-throughput APIs, modern interactive user interfaces, multi-tenant SaaS systems, distributed transaction workflows, and background worker daemons. Version 3.0 introduces a complete Developer Experience (DX) leap—including `Collection` utilities, everyday global helpers, content-negotiated interactive HTML/JSON debug error pages, expanded `Validator` rules with wildcard & database checks, safe `UploadedFile` handling, Session & Personal Access Token guards, Route Model Binding & PHP 8.4 Attribute routing, ORM `Paginator` & Model Factories, `php cna tinker`, `php cna dev`, `make:crud`, `route:cache`, auto-generated OpenAPI 3.1 `/docs`, an SSRF-safe fluent `HttpClient`, real zero-dependency AI providers (OpenAI, Anthropic, Gemini, Ollama), and an interactive Admin Studio cockpit.
+**CnA Framework 4.0** is a **zero-dependency, contract-driven PHP 8.4+ application platform** combining a familiar **Laravel-style project layout & Facades** (`Route::`, `DB::`, `Cache::`, `Auth::`, `AI::`, `Http::`, `Log::`, `Str`, `Arr`, `Collection`) with **hardcore distributed infrastructure** (Circuit Breakers, CQRS Buses, Idempotency Guards, Event Sourcing + Transactional Outbox, SSE Streaming), **defense-in-depth security** (WAF, Brute-Force Guard, RFC 6238 TOTP 2FA, Tamper-Evident Audit Ledger, SSRF DNS Pinning), a **Django-style Auto-CRUD Admin Studio**, and a **next-gen AI Agent & MCP stack** (Autonomous ReAct Agents, `#[AiTool]` attributes, native JSON-RPC 2.0 MCP Server, Multi-Provider LLM Failover Router, Persistent Hybrid SQLite RAG, Turnkey Website/CRM/CMS Chatbots, and `php cna ai:eval`).
 
 ### 👨‍💻 Framework Architect & Lead Developer
-- **Author**: **Alan Shaju** (Senior Software Engineer)
-- **LinkedIn**: [https://www.linkedin.com/in/alanshaju2k2/](https://www.linkedin.com/in/alanshaju2k2/)
-- **GitHub**: [https://github.com/Alan2k2](https://github.com/Alan2k2)
+- **Author:** **Alan Shaju** (Senior Software Engineer)
+- **LinkedIn:** [https://www.linkedin.com/in/alanshaju2k2/](https://www.linkedin.com/in/alanshaju2k2/)
+- **GitHub:** [https://github.com/Alan2k2](https://github.com/Alan2k2)
+- **Technical Whitepaper (10-Page PDF):** [docs/CnA-Framework-v3.1-Whitepaper.pdf](docs/CnA-Framework-v3.1-Whitepaper.pdf)
 
 ---
 
-## ⚡ Quick Start & Running the Welcome Interface
+## ⚡ Quick Start (60 Seconds)
 
-### 🌐 Live Online Demo (No Installation Required)
-You can directly assess the framework UI, features, commands, and interactive API sandbox online:
-👉 **[https://alan2k2.github.io/CnA-Framework/](https://alan2k2.github.io/CnA-Framework/)**
+### 🌐 Live Online Portals (No Installation Required)
+- **Website & Live API Playground:** [https://alan2k2.github.io/CnA-Framework/](https://alan2k2.github.io/CnA-Framework/)
+- **Django-Style Admin Studio:** [https://alan2k2.github.io/CnA-Framework/admin/](https://alan2k2.github.io/CnA-Framework/admin/)
+- **OpenAPI 3.1 Docs Explorer:** [https://alan2k2.github.io/CnA-Framework/docs/](https://alan2k2.github.io/CnA-Framework/docs/)
 
----
-
-### Local Installation & Running:
-
-### 1. Clone & Setup
+### Local Setup
 ```bash
 git clone https://github.com/Alan2k2/CnA-Framework.git
 cd CnA-Framework
-```
-
-### 2. Environment Setup
-```bash
 cp .env.example .env
 php cna key:generate
+
+# Start unified PHP server + Vite HMR in one terminal
+php cna dev
 ```
 
-### 3. Start the Development Server
-```bash
-php cna serve
-```
-*(or on Windows: `cna serve`)*
-
-### 4. Access the Welcome Interface
-Open your browser and navigate to:
-👉 **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
+### 1-Click Render.com Cloud Deployment
+CnA ships with a production-hardened [Dockerfile](Dockerfile) and [render.yaml](render.yaml) Blueprint (Alpine PHP 8.4, non-root user, OPcache, 12-factor env precedence, `/api/v1/health` probe, auto-generated `APP_KEY` & `ADMIN_TOKEN`).
 
 ---
 
-## 🚀 Key Ecosystem Subsystems (Version 2.1)
+## 🚀 Flagship Subsystems (Version 4.0)
 
-1. **Workflow Engine (`cna/workflow`)**:
-   - Sequential, conditional, and parallel state machines with context immutability.
-   - **Saga Pattern Compensation**: Automatic reverse-order compensation execution when any step fails.
-   - Observability: Complete step duration metrics and audit trails (`workflow:list`, `workflow:run`, `workflow:inspect`).
+### 1. Laravel-Style Ergonomics & Facades
+- **Static Facades:** `Route::`, `DB::`, `Cache::`, `Auth::`, `AI::`, `Http::`, `Log::`, `Vite::`.
+- **Expressive Utilities:** `Collection` (`collect()`), `Str`, `Arr`, `Paginator`, `Factory`, `JsonResource`, `UploadedFile`, `RedirectResponse`, and 25+ global helpers (`app`, `config`, `env`, `view`, `json`, `redirect`, `back`, `session`, `auth`, `cache`, `retry`, `tap`, `blank`, `filled`, `dd`).
+- **Modern Routing & Validation:** Implicit Route Model Binding, `Route::apiResource()`, PHP 8.4 `#[Route]` attributes, HMAC `SignedUrl`, wildcard/DB `Validator` rules (`unique`, `exists`, `items.*.qty`, Closures), and content-negotiated HTML/JSON debug error pages.
 
-2. **Multi-Tenancy Subsystem (`cna/multitenancy`)**:
-   - Scoped tenant isolation via `TenantInterface` and `TenantManagerInterface`.
-   - Resolution strategies: HTTP headers (`X-Tenant-ID`), subdomains, or URI paths.
-   - Zero-leak lifecycle: Automatic context clearing in `TenantMiddleware` finally blocks.
+### 2. Distributed Infrastructure & Resilience
+- **Circuit Breaker (`CircuitBreaker`):** `CLOSED → OPEN → HALF_OPEN` state machine with cooldown windows and fallbacks.
+- **CQRS & Idempotency (`CommandBus`, `QueryBus`, `IdempotencyGuard`):** Clean read/write separation with middleware pipelines and exactly-once command replay protection.
+- **Event Sourcing & Transactional Outbox (`EventStore`):** Optimistic concurrency versioning, aggregate state `replay()`, and guaranteed at-least-once outbox delivery.
+- **Saga Workflows (`cna/workflow`) & SSE Streaming (`SseResponse`):** Automatic reverse compensation on failure + real-time Server-Sent Events (`GET /api/v1/stream/health`).
 
-3. **Feature Flags Engine (`cna/feature-flags`)**:
-   - Multi-strategy evaluation: Booleans, custom closure targeting, and CRC32-based percentage rollouts (0-100%).
-   - Global helper: `feature('flag_name', ['user_id' => 123])`.
+### 3. Next-Gen AI Agent, MCP & Chatbot Stack
+- **PHP 8.4 `#[AiTool]` & ReAct `AgentRunner`:** Annotate PHP methods with `#[AiTool]` for automatic JSON Schema reflection and multi-step *Reason → Call Tool → Observe → Answer* execution (`POST /api/v1/agent/run`).
+- **Native MCP Server (Model Context Protocol — JSON-RPC 2.0):** Connect Antigravity, Claude, or Cursor directly to your CnA app via `POST /mcp` or `php cna mcp:serve`.
+- **Multi-Provider LLM Failover Router (`AiRouter`):** Zero-dependency native cURL providers for **OpenAI, Anthropic Claude, Google Gemini, and Ollama** with per-provider Circuit Breakers and response caching.
+- **Persistent Hybrid RAG (`SqliteVectorStore` + `TextChunker`):** Disk-backed SQLite vector search combining cosine similarity + keyword boost + metadata filters.
+- **Turnkey AI Chatbots & 1-Line Embed Widget:** Presets for Websites, CRMs, CMSs & Support (`php cna make:chatbot SalesBot --preset=crm`) + drop-in `<script src="/api/v1/chatbot/website/widget.js" defer></script>`.
+- **Automated AI Eval & Red-Team Suite (`php cna ai:eval`):** Verifies prompt-injection block rate, grounding accuracy, JSON compliance, and latency SLAs.
 
-4. **Dynamic Plugin Architecture (`cna/plugin-manager`)**:
-   - Two-phase bootstrap: `register()` for container bindings and `boot()` for runtime events.
-   - Rapid scaffolding: `php cna make:plugin <name>`.
+### 4. Defense-in-Depth Security (OWASP ASVS Level 2)
+- **Web Application Firewall (`SecurityFirewall` & `WafMiddleware`):** Blocks SQLi, XSS, Path Traversal, Command Injection, XXE, Null-Bytes, DoS payloads, and denylisted IPs.
+- **Auth & Cryptography:** `BruteForceGuard` progressive lockouts, RFC 6238 **TOTP 2FA** (`TotpAuthenticator`), SHA-256 scoped **Personal Access Tokens**, `HttpOnly/Secure/SameSite` sessions, **AEAD AES-256-GCM** encryption, and replay-protected **HMAC Webhooks** (`WebhookVerifier`).
+- **Tamper-Evident Audit Ledger (`AuditLogger`):** SHA-256 hash-chained immutable security audit log (`GET /admin/api/audit`).
+- **SSRF & Transport Hardening:** `SsrfValidator` DNS pinning, canonical lowercase scheme checks, TLS 1.2+, and CWE-601 Open-Redirect defense.
 
-5. **Telemetry & OpenTelemetry Tracing (`cna/devtools` & `cna/admin`)**:
-   - Microsecond-accurate span tracking and latency instrumentation.
-   - Transparent correlation ID propagation (`X-Correlation-ID`, `X-Trace-ID`).
-   - Admin Studio diagnostic status aggregation.
-
-6. **Extended Security Auditor (`packages/security/`)**:
-   - Deep audits for Composer dependencies, constraints, and lockfiles.
-   - OWASP ASVS HTTP security headers inspection (CSP, HSTS, X-Frame-Options, X-Content-Type-Options).
-   - Filesystem permission validation and structured JSON exports (`security:report --format=json`).
-
-7. **Vite Frontend Engine & Accessible UI (`cna/frontend` & `cna/view`)**:
-   - Dual-mode Vite support: Dev HMR loopback and production `.vite/manifest.json` reader.
-   - Server-rendered accessible UI component library (`ui.button`, `ui.alert`, `ui.badge`, `ui.card`, `ui.input`, `ui.modal`, `ui.table`).
-   - Optional React and Vue mounting adapters.
+### 5. Django-Style Auto-CRUD Admin Studio (`/admin`)
+- Auto-discovers database tables and columns (`AdminRegistry` / `AdminResource`) with searchable CRUD, automatic password hashing, sensitive column masking, live Routes Explorer, OWASP Security Auditor, Feature Flag toggles, AI Chatbots Studio, and Cache Flush.
 
 ---
 
-## 📂 Monorepo Structure (37 Decoupled Packages)
+## 📂 Laravel-Style Project Structure
 
 ```
 cna-framework/
-├── cna                        # CLI executable script
-├── cna.bat                    # Windows native CLI launcher
-├── server.php                 # Dev server rewrite router
-├── vite.config.js             # Vite asset pipeline configuration
-├── package.json               # Frontend dependencies & scripts
-├── composer.json              # Monorepo composer configuration
-├── .env.example               # Environment template
-├── packages/                  # 37 Modular Packages
-│   ├── contracts/             # Core interfaces (Workflow, Tenancy, Features, Plugins, Telemetry, etc.)
-│   ├── core/                  # Application engine, pipeline, service providers & helpers
-│   ├── container/             # DI container with autowiring, singletons, scoped & circular detection
-│   ├── config/                # Dot-notation typed configuration & Env parser
-│   ├── console/               # CLI console bus, styling, table renderer & 35+ commands
-│   ├── http/                  # Normalized Request, Response, JsonResponse & Kernel
-│   ├── routing/               # Fluent Router, route groups, named routes, parameter constraints
-│   ├── middleware/            # Security headers, CSRF token guard, rate limiter, CORS
-│   ├── validation/            # Input validator & typed FormRequest
-│   ├── database/              # Multi-driver PDO connection manager & transaction manager
-│   ├── query-builder/         # Fluent Query Builder with SQLite/MySQL/PostgreSQL dialects
-│   ├── orm/                   # Active Record / Data Mapper hybrid models & relationships
-│   ├── migrations/            # Schema builder, blueprints, migration runner & rollbacks
-│   ├── auth/                  # Authentication manager, guards & password hashing
-│   ├── authorization/         # Gate & RBAC policy system (deny-by-default)
-│   ├── security/              # AEAD Encrypter, SecurityAuditor, CSRF manager, SSRF validator
-│   ├── workflow/              # Workflow engine, step orchestrator & saga compensations
-│   ├── multitenancy/          # Tenant manager, resolution strategies & isolation middleware
-│   ├── feature-flags/         # Dynamic feature manager, percentage rollouts & closures
-│   ├── plugin-manager/        # Plugin manager, filesystem discovery & lifecycle
-│   ├── devtools/              # OpenTelemetry-compatible Tracer & CorrelationMiddleware
-│   ├── admin/                 # Admin Studio telemetry reporting & metrics
-│   ├── view/                  # Server-rendered layouts, sections & accessible UI components
-│   ├── frontend/              # Vite integration, manifest reader, asset resolver & preloads
-│   ├── frontend-react/        # Optional React client bootstrapping & mount adapter
-│   ├── frontend-vue/          # Optional Vue client bootstrapping & mount adapter
-│   ├── cache/                 # Cache manager (array, file, database stores & atomic locks)
-│   ├── queue/                 # Queue manager, sync & database drivers, worker daemon
-│   ├── events/                # Event dispatcher & subscribers
-│   ├── scheduler/             # Cron task scheduler with overlap prevention
-│   ├── mail/                  # Mailer abstraction, Mailables & test fakes
-│   ├── notifications/         # Multi-channel notification subsystem
-│   ├── storage/               # Filesystem abstraction with traversal defense
-│   ├── ai/                    # AI Chat, Streaming, Embeddings, RAG, Tools & Safety
-│   ├── logging/               # Structured logger with secret redactor & correlation IDs
-│   ├── monitoring/            # QueryObserver, query budgets & N+1 detection engine
-│   └── testing/               # TestCase, TestResponse, TestRunner & assertions
-├── skeleton/                  # Reference application starter
-│   ├── app/                   # Controllers, Use cases, Domain models & Infrastructure
-│   ├── bootstrap/app.php      # Application bootstrapping & provider registration
-│   ├── config/                # Environment-specific configuration files
-│   └── public/index.php       # HTTP web entrypoint
-├── docs/adr/                  # Architecture Decision Records (ADRs 0001 - 0010)
-└── tests/                     # 91 automated tests passing with zero dependencies
+├── app/                       # Your Application Code (Laravel-style)
+│   ├── Ai/                    # Custom AI Agents & Chatbots (make:chatbot)
+│   ├── Http/
+│   │   ├── Controllers/       # Thin HTTP & API Controllers
+│   │   ├── Middleware/        # Custom Route & Global Middleware
+│   │   ├── Requests/          # Typed FormRequest Validators
+│   │   └── Resources/         # JsonResource API Transformers
+│   ├── Models/                # ORM Models (O(1) Eager Loading & N+1 Guard)
+│   ├── Providers/             # AppServiceProvider & Container Bindings
+│   └── View/Components/       # Server-Rendered Accessible UI Components
+├── bootstrap/                 # Application bootstrapping & zero-dep autoloader
+├── config/                    # Typed configuration files (app, db, ai, security...)
+├── database/
+│   ├── factories/             # ORM Model Factories
+│   ├── migrations/            # Versioned Schema Migrations
+│   └── seeders/               # Database Seeders
+├── public/                    # Web Document Root (index.php, build/, images/)
+├── resources/                 # Views, TypeScript/CSS, Vite UI Modules & React/Vue Adapters
+├── routes/
+│   ├── web.php                # Web Routes
+│   ├── api.php                # REST API Routes
+│   └── ai.php                 # AI Agents, Chatbots & MCP Tools
+├── storage/                   # Logs, Cache, Sessions, SQLite DB & Route Cache
+├── tests/                     # Automated Unit, Feature & Architecture Tests
+├── packages/                  # 37 Decoupled Zero-Dependency Framework Core Packages
+├── cna                        # CLI Executable (58+ Commands)
+├── Dockerfile & render.yaml   # 1-Click Production Render.com Deployment
+└── vite.config.js             # Vite 6 Frontend Engine Config
 ```
 
 ---
 
-## 🛠️ Complete CLI Command Reference
+## 🛠️ Key CLI Commands (`php cna <command>`)
 
-Run commands using `php cna <command>`:
-
-| Command | Namespace | Description |
-|---|---|---|
-| `app:info` | App | Display platform, environment, and ecosystem architecture status |
-| `health:check` | Health | Perform operational health check on runtime, memory, DB, and cache |
-| `env:check` | Env | Verify environment variables against `.env.example` definitions |
-| `config:show` | Config | Display configuration values with sensitive data masked |
-| `db:backup` | Database | Create a database backup snapshot |
-| `db:restore` | Database | Restore a database snapshot from backup file |
-| `make:module` | Make | Scaffold a new modular architecture domain (Controllers, Models, Services, Routes) |
-| `make:plugin` | Make | Scaffold a new modular plugin package (plugin.php, Provider, manifest) |
-| `workflow:list` | Workflow | List all registered workflow definitions |
-| `workflow:run` | Workflow | Execute a registered workflow with optional context payload |
-| `workflow:inspect`| Workflow | Inspect workflow steps, states, conditions, and compensation logic |
-| `security:audit` | Security | Perform deep security audit across dependencies, headers, and permissions |
-| `security:dependencies` | Security | Audit Composer dependencies, constraints, and lockfile integrity |
-| `security:headers` | Security | Audit HTTP security headers against OWASP ASVS recommendations |
-| `security:permissions` | Security | Audit filesystem permissions on sensitive paths and directories |
-| `security:report` | Security | Generate full security audit report in structured JSON or text format |
-| `security:check` | Security | Audit project configuration against OWASP ASVS baseline security rules |
-| `frontend:install`| Frontend | Scaffold baseline Vite configuration, package.json, and asset dirs |
-| `frontend:dev` | Frontend | Inspect and guide the Vite development server on loopback |
-| `frontend:build` | Frontend | Verify production Vite build artifacts and manifest |
-| `frontend:status`| Frontend | Report frontend engine status, Vite reachability, and manifest |
-| `frontend:clear` | Frontend | Clear cached frontend manifest and preloaded asset metadata |
-| `make:ui-module` | Make | Scaffold a new frontend UI feature module with TypeScript and styles |
-| `make:component` | Make | Generate a server-rendered PHP UI component or view template |
-| `make:controller`| Make | Scaffold a thin transport controller |
-| `make:service` | Make | Scaffold an application use case service |
-| `make:repository`| Make | Scaffold a domain repository interface and SQL implementation |
-| `make:model` | Make | Scaffold an ORM model class |
-| `make:migration` | Make | Create a new versioned database migration |
-| `migrate` | Database | Execute pending database migrations |
-| `migrate:rollback`| Database | Rollback the last migration batch |
-| `migrate:refresh`| Database | Rollback all migrations and run them again |
-| `db:status` | Database | Show status and batch of each database migration |
-| `db:profile` | Database | Display query logs and detect potential N+1 query patterns |
-| `db:seed` | Database | Seed the database with records |
-| `cache:clear` | Cache | Flush the application cache |
-| `queue:work` | Queue | Start the background queue worker daemon |
-| `queue:failed` | Queue | List failed queue jobs |
-| `queue:retry` | Queue | Retry a failed job by ID or retry `all` |
-| `queue:flush` | Queue | Flush all failed queue jobs |
-| `schedule:run` | Scheduler | Run scheduled cron tasks |
-| `ai:usage` | AI | Report token consumption and tenant quota usage |
-| `ai:providers` | AI | List configured AI providers and model allowlist |
-| `ai:diagnose` | AI | Run diagnostic connectivity & PromptGuard injection checks |
-| `doctor` | General | Verify runtime health, extensions, storage writability, and advisories |
-| `serve` | General | Start the local development web server with URL rewriting |
-| `test` | General | Run the automated test suite (**91 passing tests**) |
-| `benchmark` | General | Run framework micro-benchmarks for DI, routing, and ORM |
+| Category | Commands |
+|---|---|
+| **Dev & Interactive** | `dev` (PHP + Vite HMR), `serve`, `tinker` (REPL), `test`, `benchmark` |
+| **Scaffolding** | `make:crud`, `make:chatbot`, `make:controller`, `make:model`, `make:migration`, `make:service`, `make:repository`, `make:module`, `make:plugin`, `make:ui-module`, `make:component` |
+| **AI & MCP** | `mcp:serve` (JSON-RPC 2.0 MCP stdio), `ai:eval` (Red-Team & Grounding), `ai:providers`, `ai:usage`, `ai:diagnose` |
+| **API & Routing** | `api:docs` (OpenAPI 3.1 JSON), `route:list`, `route:cache` |
+| **Database & Ops** | `migrate`, `migrate:rollback`, `migrate:refresh`, `db:status`, `db:profile` (N+1), `db:seed`, `db:backup`, `db:restore`, `cache:clear`, `queue:work`, `schedule:run` |
+| **Security & Health** | `doctor`, `health:check`, `security:check`, `security:audit`, `security:report`, `security:headers`, `security:dependencies`, `security:permissions`, `env:check` |
+| **Workflows & Frontend** | `workflow:list`, `workflow:run`, `workflow:inspect`, `frontend:install`, `frontend:dev`, `frontend:build`, `frontend:status`, `frontend:clear` |
 
 ---
 
-## 🧪 Testing & Validation
+## 🧪 Testing & Benchmarks
 
-Run the framework test suite:
 ```bash
-php cna test
+php cna test                 # 132+ framework unit & feature tests
+php cna test skeleton/tests  # 41 skeleton architecture tests
+php cna ai:eval              # 100% prompt-injection red-team & RAG grounding eval
+php cna benchmark            # ~650k model hydrations/s, ~400k DI ops/s
 ```
-**91 automated tests** pass with zero external runtime dependencies.
-
-Run the skeleton architecture tests:
-```bash
-php cna test skeleton/tests
-```
-**41 skeleton tests** pass.
-
-Run micro-benchmarks:
-```bash
-php cna benchmark
-```
-- **Container Resolution**: ~400,000 ops/second (~2.5 µs/op)
-- **Router Match**: ~40,000 ops/second (~25 µs/op)
-- **QueryBuilder Compilation**: ~47,000 ops/second (~21 µs/op)
-- **Model Hydration**: ~650,000 ops/second (~1.5 µs/op)
 
 ---
 

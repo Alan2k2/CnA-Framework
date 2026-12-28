@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CnA Framework v3.0.1 — Architecture, Features, Security & Command Reference</title>
+    <title>CnA Framework v4.0 — Distributed Infrastructure, AI Agents, MCP & Laravel-Style DX</title>
     <link rel="icon" type="image/png" href="./public/images/cna-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -711,11 +711,11 @@
             <span>CnA Framework</span>
         </a>
         <ul class="nav-links">
-            <li><a href="#v3">v3.0.1</a></li>
+            <li><a href="#v3">v4.0 Stack</a></li>
             <li><a href="#architecture">Architecture</a></li>
             <li><a href="#frontend">Frontend</a></li>
             <li><a href="#commands">CLI</a></li>
-            <li><a href="#helpers">Helpers</a></li>
+            <li><a href="#helpers">Facades</a></li>
             <li><a href="#playground">API Tester</a></li>
             <li><a href="docs/index.html" style="color: var(--success); font-weight: 600;">OpenAPI Docs</a></li>
             <li><a href="admin/index.html" style="color: var(--primary); font-weight: 700;">Admin Studio</a></li>
@@ -749,7 +749,7 @@
         <!-- Hero Section -->
         <section class="hero">
             <div class="pill-badge">
-                <span>Version 3.0.1 Security &amp; DX Release &bull; Render.com Backend Ready</span>
+                <span>Version 4.0 Release &bull; Distributed Infrastructure, AI Agents, MCP &amp; Laravel-Style DX</span>
             </div>
             <div class="hero-logo-container">
                 <div class="hero-logo-card">
@@ -758,7 +758,7 @@
             </div>
             <h1>The Contract-Driven PHP Framework</h1>
             <p class="lead">
-                Built for high-scale APIs, modern web apps, and background workers. Version 3.0.1 delivers effortless Developer Experience—<code>Collection</code>, <code>tinker</code> REPL, unified <code>dev</code> runner, Route Model Binding, ORM Pagination, auto OpenAPI 3.1 <code>/docs</code>, real zero-dep AI providers (OpenAI, Anthropic, Gemini, Ollama), Render.com Docker deployment, and hardened OWASP ASVS Level 2 security.
+                Laravel-style project structure &amp; Facades (<code>Route::</code>, <code>DB::</code>, <code>AI::</code>, <code>Http::</code>) paired with Circuit Breakers, CQRS, Event Sourcing, Autonomous ReAct AI Agents, Native MCP Server, Hybrid SQLite RAG, Django-style Admin Studio, and OWASP ASVS Level 2 security—with <strong>0 external runtime dependencies</strong>.
             </p>
 
             <div class="quick-start-bar">
@@ -768,33 +768,33 @@
             </div>
         </section>
 
-        <!-- Version 3.0.1 Highlights -->
+        <!-- Version 4.0 Highlights -->
         <section id="v3">
             <div class="section-header">
-                <span class="section-tag" style="background: rgba(52, 211, 153, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.35);">Version 3.0.1 Release</span>
-                <h2 class="section-title">What's New in CnA 3.0.1 (DX, Cloud &amp; Security)</h2>
+                <span class="section-tag" style="background: rgba(52, 211, 153, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.35);">Version 4.0 Platform</span>
+                <h2 class="section-title">What's New in CnA 4.0 (Infrastructure, AI &amp; Laravel-Style DX)</h2>
                 <p class="section-desc">
-                    Zero external runtime dependencies, 155+ automated tests, one-click Render.com Docker backend deployment, and defense-in-depth security updates.
+                    Zero external runtime dependencies, 175+ automated tests, 1-click Render.com Docker deployment, and enterprise-grade AI &amp; distributed infrastructure.
                 </p>
             </div>
 
             <div class="frontend-showcase-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
                 <div class="feature-card" style="border-top: 3px solid #34d399;">
                     <div class="feature-icon-wrapper" style="background: rgba(52, 211, 153, 0.15); color: #34d399;">🛡️</div>
-                    <h3>v3.0.1 Security Hardening</h3>
-                    <p>CWE-601 Open Redirect protection in <code>back()</code> &amp; <code>RedirectResponse</code>, constant-time <code>X-Admin-Token</code> mutation guards, TLS 1.2+ &amp; canonical scheme enforcement in <code>HttpClient</code>, and <code>HttpOnly/Secure/SameSite</code> session cookies.</p>
+                    <h3>Distributed Resilience &amp; Security</h3>
+                    <p><code>CircuitBreaker</code>, <code>IdempotencyGuard</code>, CQRS <code>CommandBus</code>/<code>QueryBus</code>, <code>EventStore</code> + Outbox, SSE streaming, native WAF, Brute-Force Guard, TOTP 2FA, and SHA-256 Audit Ledger.</p>
                 </div>
 
                 <div class="feature-card" style="border-top: 3px solid #38bdf8;">
                     <div class="feature-icon-wrapper" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">⚡</div>
-                    <h3>Effortless Developer Ergonomics</h3>
-                    <p>Fluent <code>Collection</code>, everyday helpers (<code>collect</code>, <code>redirect</code>, <code>session</code>, <code>auth</code>, <code>dd</code>), interactive HTML/JSON debug error pages, wildcard &amp; DB validation rules, <code>UploadedFile</code>, and <code>php cna tinker</code> / <code>make:crud</code>.</p>
+                    <h3>Laravel-Style Facades &amp; DX</h3>
+                    <p>Familiar <code>app/</code>, <code>routes/</code>, <code>database/</code> layout with <code>Route::</code>, <code>DB::</code>, <code>Cache::</code>, <code>Auth::</code>, <code>AI::</code>, <code>Http::</code>, <code>Str</code>, <code>Arr</code>, <code>Collection</code>, <code>tinker</code>, <code>make:crud</code>, and Django-style Admin Studio.</p>
                 </div>
 
                 <div class="feature-card" style="border-top: 3px solid #818cf8;">
                     <div class="feature-icon-wrapper" style="background: rgba(129, 140, 248, 0.15); color: #818cf8;">🤖</div>
-                    <h3>Real AI Providers, OpenAPI &amp; Render</h3>
-                    <p>Zero-dep cURL providers for OpenAI, Anthropic, Gemini &amp; Ollama with <code>structured()</code> JSON, auto-generated OpenAPI 3.1 <code>/docs</code>, SSRF-pinned <code>HttpClient</code>, and production <code>Dockerfile</code> + <code>render.yaml</code> for Render.com.</p>
+                    <h3>Autonomous AI Agents &amp; MCP</h3>
+                    <p>PHP 8.4 <code>#[AiTool]</code> ReAct <code>AgentRunner</code>, native JSON-RPC 2.0 <code>McpServer</code> (<code>POST /mcp</code> &amp; <code>mcp:serve</code>), <code>AiRouter</code> failover, <code>SqliteVectorStore</code> Hybrid RAG, Website/CRM/CMS Chatbots &amp; <code>ai:eval</code>.</p>
                 </div>
             </div>
         </section>
@@ -1369,7 +1369,7 @@ php cna make:ui-module dashboard
                 <img src="./public/images/cna-icon.png" alt="CnA Logo" style="width: 28px; height: 28px; border-radius: 6px; box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);">
                 <strong style="color: #fff; font-size: 1rem;">CnA Framework</strong>
             </div>
-            <p>Version 3.0.1 Security &amp; DX Release &bull; PHP 8.4+ Architecture &bull; Render.com Ready</p>
+            <p>Version 4.0 Release &bull; Distributed Infrastructure, Autonomous AI &amp; Laravel-Style DX &bull; Render.com Ready</p>
             <p style="margin-top: 0.5rem;">Designed &amp; engineered by <strong>Alan Shaju</strong> &bull; Dual-Licensed under <a href="https://github.com/Alan2k2/CnA-Framework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPLv3</a> &amp; <a href="https://github.com/Alan2k2/CnA-Framework/blob/main/COMMERCIAL-LICENSE.md" target="_blank" rel="noopener noreferrer">Commercial License</a>.</p>
         </footer>
 

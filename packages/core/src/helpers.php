@@ -311,3 +311,64 @@ if (!function_exists('dd')) {
         exit(1);
     }
 }
+
+if (!function_exists('retry')) {
+    function retry(int $times, callable $callback, int $sleepMilliseconds = 0): mixed
+    {
+        $attempts = 0;
+        beginning:
+        $attempts++;
+        try {
+            return $callback($attempts);
+        } catch (\Throwable $e) {
+            if ($attempts >= $times) {
+                throw $e;
+            }
+            if ($sleepMilliseconds > 0) {
+                usleep($sleepMilliseconds * 1000);
+            }
+            goto beginning;
+        }
+    }
+}
+
+if (!function_exists('tap')) {
+    function tap(mixed $value, callable $callback): mixed
+    {
+        $callback($value);
+        return $value;
+    }
+}
+
+if (!function_exists('value')) {
+    function value(mixed $value, mixed ...$args): mixed
+    {
+        return $value instanceof \Closure ? $value(...$args) : $value;
+    }
+}
+
+if (!function_exists('blank')) {
+    function blank(mixed $value): bool
+    {
+        if ($value === null) {
+            return true;
+        }
+        if (is_string($value)) {
+            return trim($value) === '';
+        }
+        if (is_numeric($value) || is_bool($value)) {
+            return false;
+        }
+        if ($value instanceof \Countable) {
+            return count($value) === 0;
+        }
+        return empty($value);
+    }
+}
+
+if (!function_exists('filled')) {
+    function filled(mixed $value): bool
+    {
+        return !blank($value);
+    }
+}
