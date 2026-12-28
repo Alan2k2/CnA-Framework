@@ -136,6 +136,8 @@ $console->register(new \CnA\Console\Commands\MakeCrudCommand($app));
 $console->register(new \CnA\Console\Commands\RouteCacheCommand($app));
 $console->register(new \CnA\Console\Commands\ApiDocsCommand($app));
 $console->register(new \CnA\Console\Commands\MakeChatbotCommand($app));
+$console->register(new \CnA\Console\Commands\McpServeCommand($app));
+$console->register(new \CnA\Console\Commands\AiEvalCommand($app));
 
 $status = $console->run($argv);
 exit($status);

@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <strong>The Contract-Driven PHP Framework • Version 3.0.1</strong><br>
-  <em>The Complete Modular Application Platform • Secure • Scalable • Intelligent • Effortless DX</em>
+  <strong>The Contract-Driven PHP Framework • Version 4.0</strong><br>
+  <em>Distributed Infrastructure • Autonomous AI Agents • Native MCP Server • OWASP ASVS L2</em>
 </p>
 
 <p align="center">

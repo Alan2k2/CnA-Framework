@@ -13,7 +13,7 @@ use CnA\Contracts\Core\ServiceProviderInterface;
 
 class Application extends Container implements ApplicationInterface
 {
-    public const VERSION = '3.1.0';
+    public const VERSION = '4.0.0';
 
     protected string $basePath;
     protected bool $booted = false;

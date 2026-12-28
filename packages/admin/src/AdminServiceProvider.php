@@ -30,6 +30,52 @@ class AdminServiceProvider extends ServiceProvider
             return new \CnA\Ai\Chatbot\ChatbotManager($ai);
         });
         $this->app->alias(\CnA\Ai\Chatbot\ChatbotManager::class, 'chatbots');
+
+        // v4.0 Distributed Infrastructure & MCP Server
+        $this->app->singleton(\CnA\Core\Cqrs\CommandBus::class, fn($app) => new \CnA\Core\Cqrs\CommandBus($app));
+        $this->app->singleton(\CnA\Core\Cqrs\QueryBus::class, fn($app) => new \CnA\Core\Cqrs\QueryBus($app));
+        $this->app->singleton(\CnA\Events\Sourcing\EventStore::class, fn() => new \CnA\Events\Sourcing\EventStore());
+
+        $this->app->singleton(\CnA\Ai\Mcp\McpServer::class, function ($app) {
+            $server = new \CnA\Ai\Mcp\McpServer('cna-framework-mcp', $app->version());
+            $server->registerTool(
+                'system_health',
+                'Check CnA Framework runtime version, PHP version, and memory status',
+                ['type' => 'object', 'properties' => new \stdClass()],
+                fn() => [
+                    'version' => $app->version(),
+                    'php' => PHP_VERSION,
+                    'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
+                    'status' => 'healthy',
+                ]
+            );
+            $server->registerTool(
+                'ask_chatbot',
+                'Query a registered CnA AI Chatbot preset (website, crm, cms)',
+                [
+                    'type' => 'object',
+                    'properties' => [
+                        'bot' => ['type' => 'string'],
+                        'message' => ['type' => 'string'],
+                    ],
+                    'required' => ['message'],
+                ],
+                function (array $args) use ($app): array {
+                    $botName = (string) ($args['bot'] ?? 'website');
+                    $bot = $app->make(\CnA\Ai\Chatbot\ChatbotManager::class)->get($botName);
+                    return $bot !== null
+                        ? $bot->reply((string) ($args['message'] ?? ''), 'mcp_session')
+                        : ['error' => "Chatbot [{$botName}] not found."];
+                }
+            );
+            $server->registerResource(
+                'cna://overview',
+                'CnA Telemetry Overview',
+                'Real-time CnA Framework ecosystem telemetry JSON',
+                fn() => $app->make(AdminStudio::class)->getDashboardSummary()
+            );
+            return $server;
+        });
     }
 
     public function boot(): void
@@ -67,6 +113,11 @@ class AdminServiceProvider extends ServiceProvider
             $router->get('/api/v1/chatbots', [AdminController::class, 'chatbotsList'])->name('api.chatbots.list');
             $router->post('/api/v1/chatbot/{bot}/chat', [AdminController::class, 'chatbotReply'])->name('api.chatbots.chat');
             $router->get('/api/v1/chatbot/{bot}/widget.js', [AdminController::class, 'chatbotWidget'])->name('api.chatbots.widget');
+
+            // v4.0 Native MCP (Model Context Protocol), Autonomous Agent & Live SSE Stream
+            $router->post('/mcp', [AdminController::class, 'mcpEndpoint'])->name('mcp.rpc');
+            $router->post('/api/v1/agent/run', [AdminController::class, 'agentRun'])->name('api.agent.run');
+            $router->get('/api/v1/stream/health', [AdminController::class, 'sseHealthStream'])->name('api.stream.health');
 
             // Auto-generated OpenAPI 3.1 Docs & Playground
             $router->get('/docs', [AdminController::class, 'apiDocs'])->name('api.docs');

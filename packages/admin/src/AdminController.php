@@ -40,7 +40,7 @@ class AdminController
     {
         if ($denied = $this->guardAdminAccess($request, true)) {
             return $denied;
-        }
+        }   
 
         $flag = (string) $request->input('flag', '');
         $enabled = (bool) $request->input('enabled', true);
@@ -280,6 +280,50 @@ class AdminController
             200,
             ['Content-Type' => 'application/javascript; charset=UTF-8', 'Cache-Control' => 'public, max-age=300']
         );
+    }
+
+    public function mcpEndpoint(RequestInterface $request): ResponseInterface
+    {
+        $server = app(\CnA\Ai\Mcp\McpServer::class);
+        return new JsonResponse($server->handleRequest($request->all()));
+    }
+
+    public function agentRun(RequestInterface $request): ResponseInterface
+    {
+        $goal = (string) $request->input('goal', '');
+        if ($goal === '') {
+            return new JsonResponse(['error' => 'Agent goal is required.'], 422);
+        }
+
+        $ai = app()->has(\CnA\Ai\AiManager::class) ? app(\CnA\Ai\AiManager::class) : null;
+        $agent = (new \CnA\Ai\Agents\AgentRunner('CnA Enterprise Agent', $ai))
+            ->registerTool(
+                'system_overview',
+                'Fetch live CnA Framework telemetry overview',
+                ['type' => 'object', 'properties' => new \stdClass()],
+                fn() => $this->studio->getDashboardSummary()
+            );
+
+        return new JsonResponse($agent->run($goal, $request->header('x-tenant-id')));
+    }
+
+    public function sseHealthStream(RequestInterface $request): ResponseInterface
+    {
+        $summary = $this->studio->getDashboardSummary();
+        return new \CnA\Http\SseResponse([
+            [
+                'id' => $request->correlationId(),
+                'event' => 'telemetry',
+                'data' => [
+                    'version' => $summary['version'],
+                    'php' => $summary['php_version'],
+                    'database' => $summary['database_status'],
+                    'memory_mb' => $summary['memory_usage_mb'],
+                    'timestamp' => time(),
+                ],
+                'retry' => 5000,
+            ],
+        ]);
     }
 
     public function openApiSpec(RequestInterface $request): ResponseInterface

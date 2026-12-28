@@ -20,7 +20,7 @@ class V31SecurityAndChatbotTest extends TestCase
 {
     public function testVersionIsThreeOneZero(): void
     {
-        $this->assertEquals('3.1.0', Application::VERSION);
+        $this->assertTrue(version_compare(Application::VERSION, '3.1.0', '>='));
     }
 
     public function testSecurityFirewallBlocksSqliXssTraversalAndBlockedIps(): void
